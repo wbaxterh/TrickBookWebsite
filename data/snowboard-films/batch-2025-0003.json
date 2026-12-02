@@ -10,27 +10,14 @@
       "type": "film",
       "title": "Hokkaido",
       "description": "Hokkaido is a snowboarding film from Nidecker, released in 2025.",
-      "sportTypes": [
-        "snowboarding"
-      ],
-      "tags": [
-        "snowboarding",
-        "full-length-film",
-        "nidecker"
-      ],
+      "sportTypes": ["snowboarding"],
+      "tags": ["snowboarding", "full-length-film", "nidecker"],
       "releaseYear": 2025,
       "releaseSeason": "2025/2026",
       "producedBy": "Nidecker",
       "directors": [],
-      "riders": [
-        "Cooper Branham",
-        "Mela Stalker",
-        "Seb Konijnenberg",
-        "Taylor Gold"
-      ],
-      "locations": [
-        "Hokkaido / Japan"
-      ],
+      "riders": ["Cooper Branham", "Mela Stalker", "Seb Konijnenberg", "Taylor Gold"],
+      "locations": ["Hokkaido / Japan"],
       "thumbnails": {
         "poster": "https://i.ytimg.com/vi/eq4ZMEmrbOA/maxresdefault.jpg",
         "backdrop": "https://i.ytimg.com/vi/eq4ZMEmrbOA/maxresdefault.jpg"
@@ -74,14 +61,8 @@
       "type": "film",
       "title": "Ignite",
       "description": "Japan doesn’t just get snow—it gets THE snow. Out of that landscape comes Sketchy Sunca—a crew whose name says it all. Sunca translates to “mountain person,” and when you’ve spent enough time around Raibu to hear his hilarious (and constant) use of the word sketchy, you know it’s a perfect fit.",
-      "sportTypes": [
-        "snowboarding"
-      ],
-      "tags": [
-        "snowboarding",
-        "full-length-film",
-        "sketchy-sunca"
-      ],
+      "sportTypes": ["snowboarding"],
+      "tags": ["snowboarding", "full-length-film", "sketchy-sunca"],
       "releaseYear": 2025,
       "releaseSeason": "2025/2026",
       "producedBy": "Sketchy Sunca",
@@ -94,9 +75,7 @@
         "Takeru Otsuka",
         "Yutaro Miyazawa"
       ],
-      "locations": [
-        "Japan"
-      ],
+      "locations": ["Japan"],
       "thumbnails": {
         "poster": "https://i.ytimg.com/vi/bQLDXw90sLE/maxresdefault.jpg",
         "backdrop": "https://i.ytimg.com/vi/bQLDXw90sLE/maxresdefault.jpg"
@@ -140,21 +119,13 @@
       "type": "film",
       "title": "In Cold Blood",
       "description": "...an intimate mountain film told through the inner voice of a rider torn between fear and obsession. As he moves between high-stakes competitions and raw backcountry adventures, we witness a search for balance between adrenaline and family, ambition and peace. No interviews, no showboating—just one man’s honest dialogue with the mountains. A visual and emotional journey into what truly drives us. In the end, it’s not about the best ride—it’s about feeling fully alive.",
-      "sportTypes": [
-        "snowboarding"
-      ],
-      "tags": [
-        "snowboarding",
-        "full-length-film",
-        "alex-heitler"
-      ],
+      "sportTypes": ["snowboarding"],
+      "tags": ["snowboarding", "full-length-film", "alex-heitler"],
       "releaseYear": 2025,
       "releaseSeason": "2025/2026",
       "producedBy": "Alex Heitler",
       "directors": [],
-      "riders": [
-        "Victor De Le Rue"
-      ],
+      "riders": ["Victor De Le Rue"],
       "locations": [],
       "thumbnails": {
         "poster": "https://i.ytimg.com/vi/TIGCvOY6hvY/maxresdefault.jpg",
@@ -199,14 +170,8 @@
       "type": "film",
       "title": "In the Shadow of the Diable",
       "description": "In the Shadow of the Diable – A Shralpinism* Story From Chamonix Deep in Chamonix’s backcountry, an imposing series of granite pinnacles rises to the southeast of Mont Blanc du Tacul. Named the Aiguilles du Diable – the Devil’s Needles – they were once considered impossible to climb, let alone ride.",
-      "sportTypes": [
-        "snowboarding"
-      ],
-      "tags": [
-        "snowboarding",
-        "full-length-film",
-        "jones-snowboards"
-      ],
+      "sportTypes": ["snowboarding"],
+      "tags": ["snowboarding", "full-length-film", "jones-snowboards"],
       "releaseYear": 2025,
       "releaseSeason": "2025/2026",
       "producedBy": "Jones Snowboards",
@@ -220,9 +185,7 @@
         "Pica Herry",
         "Victor De Le Rue"
       ],
-      "locations": [
-        "Chamonix / France"
-      ],
+      "locations": ["Chamonix / France"],
       "thumbnails": {
         "poster": "https://i.ytimg.com/vi/AIG4eePPHE4/maxresdefault.jpg",
         "backdrop": "https://i.ytimg.com/vi/AIG4eePPHE4/maxresdefault.jpg"
@@ -266,14 +229,8 @@
       "type": "film",
       "title": "Into Altai",
       "description": "Into Altai is a snowboarding film from Process Films, released in 2025.",
-      "sportTypes": [
-        "snowboarding"
-      ],
-      "tags": [
-        "snowboarding",
-        "full-length-film",
-        "process-films"
-      ],
+      "sportTypes": ["snowboarding"],
+      "tags": ["snowboarding", "full-length-film", "process-films"],
       "releaseYear": 2025,
       "releaseSeason": "2025/2026",
       "producedBy": "Process Films",
@@ -331,14 +288,8 @@
       "type": "film",
       "title": "Northbound and Around",
       "description": "Hungry for clips and greedy for turns, Johan Rosen, Garrett “Worm” Warnick and friends spent the season leaving no line unridden and no pillow unsmashed. Driven by the most unsatisfiable of desires, finding good snow, the crew spent the season running from warm temperatures and chasing down a dream. To get to the promise land, they found themselves travelling… Northbound and Around .",
-      "sportTypes": [
-        "snowboarding"
-      ],
-      "tags": [
-        "snowboarding",
-        "full-length-film",
-        "johan-rosen"
-      ],
+      "sportTypes": ["snowboarding"],
+      "tags": ["snowboarding", "full-length-film", "johan-rosen"],
       "releaseYear": 2025,
       "releaseSeason": "2025/2026",
       "producedBy": "Johan Rosen",
@@ -402,14 +353,8 @@
       "type": "film",
       "title": "Nowthen",
       "description": "Nowthen is a snowboarding film from Trevor Slattery, released in 2025.",
-      "sportTypes": [
-        "snowboarding"
-      ],
-      "tags": [
-        "snowboarding",
-        "full-length-film",
-        "trevor-slattery"
-      ],
+      "sportTypes": ["snowboarding"],
+      "tags": ["snowboarding", "full-length-film", "trevor-slattery"],
       "releaseYear": 2025,
       "releaseSeason": "2025/2026",
       "producedBy": "Trevor Slattery",
@@ -471,21 +416,13 @@
       "type": "film",
       "title": "Outlier",
       "description": "Outlier is a snowboarding film from Pangea Collective, released in 2025.",
-      "sportTypes": [
-        "snowboarding"
-      ],
-      "tags": [
-        "snowboarding",
-        "full-length-film",
-        "pangea-collective"
-      ],
+      "sportTypes": ["snowboarding"],
+      "tags": ["snowboarding", "full-length-film", "pangea-collective"],
       "releaseYear": 2025,
       "releaseSeason": "2025/2026",
       "producedBy": "Pangea Collective",
       "directors": [],
-      "riders": [
-        "Holden Samuels"
-      ],
+      "riders": ["Holden Samuels"],
       "locations": [],
       "thumbnails": {
         "poster": "https://i.ytimg.com/vi/pKZvo9A_8Ms/maxresdefault.jpg",
@@ -530,14 +467,8 @@
       "type": "film",
       "title": "Paved",
       "description": "Part history lesson, part hangout, part backcountry odyssey",
-      "sportTypes": [
-        "snowboarding"
-      ],
-      "tags": [
-        "snowboarding",
-        "full-length-film",
-        "burton"
-      ],
+      "sportTypes": ["snowboarding"],
+      "tags": ["snowboarding", "full-length-film", "burton"],
       "releaseYear": 2025,
       "releaseSeason": "2025/2026",
       "producedBy": "Burton",
@@ -547,19 +478,14 @@
         "Ben Ferguson",
         "Brock Crouch",
         "Danny Davis",
-        "Mark McMorris‬",
+        "Mark McMorris",
         "Mikkel Bang",
         "Takeru Otsuka",
         "Ylfa Runarsdottir",
-        "‪Zeb Powell‬",
-        "‪Zoi Synnott"
+        "Zeb Powell",
+        "Zoi Synnott"
       ],
-      "locations": [
-        "British Columbia / Canada",
-        "Hokkaido / Japan",
-        "Alaska / USA",
-        "Tahoe / USA"
-      ],
+      "locations": ["British Columbia / Canada", "Hokkaido / Japan", "Alaska / USA", "Tahoe / USA"],
       "thumbnails": {
         "poster": "https://i.ytimg.com/vi/r4N3CAJj0RY/maxresdefault.jpg",
         "backdrop": "https://i.ytimg.com/vi/r4N3CAJj0RY/maxresdefault.jpg"
@@ -603,23 +529,13 @@
       "type": "film",
       "title": "Pinned",
       "description": "Pinned is a snowboarding film from Holeshot, released in 2025.",
-      "sportTypes": [
-        "snowboarding"
-      ],
-      "tags": [
-        "snowboarding",
-        "full-length-film",
-        "holeshot"
-      ],
+      "sportTypes": ["snowboarding"],
+      "tags": ["snowboarding", "full-length-film", "holeshot"],
       "releaseYear": 2025,
       "releaseSeason": "2025/2026",
       "producedBy": "Holeshot",
       "directors": [],
-      "riders": [
-        "Brett Stamper",
-        "Jake McPherson",
-        "Nate Bujarski"
-      ],
+      "riders": ["Brett Stamper", "Jake McPherson", "Nate Bujarski"],
       "locations": [],
       "thumbnails": {
         "poster": "https://i.ytimg.com/vi/FDkJn2Ivlrw/maxresdefault.jpg",
