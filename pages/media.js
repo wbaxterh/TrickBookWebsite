@@ -1,3 +1,4 @@
+import axios from 'axios';
 import {
   ArrowDownUp,
   Compass,
@@ -28,40 +29,43 @@ import {
 } from '../components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { addReaction, getFeed, getTrendingFeed, removeReaction } from '../lib/apiFeed';
-import {
-  COUCH_SORT_OPTIONS,
-  getCollections,
-  getCouchVideos,
-  getFeatured,
-  SPORT_TYPES,
-} from '../lib/apiMedia';
+import { COUCH_SORT_OPTIONS, getCollections, getCouchVideos, SPORT_TYPES } from '../lib/apiMedia';
 import { getCouchArtworkCandidates } from '../lib/couchArtwork';
+import { mixCouchSports, normalizeCouchSports } from '../lib/couchPreferences';
 
 const COUCH_PAGE_SIZE = 50;
+const NO_RECOMMENDATIONS = [];
 
 export default function Media() {
   const router = useRouter();
-  const { loggedIn, token } = useContext(AuthContext);
+  const { loggedIn, token, userId } = useContext(AuthContext);
   const [activeTab, setActiveTab] = useState('couch');
   const [feedFilter, setFeedFilter] = useState('for-you');
-  const [sportFilter, setSportFilter] = useState('all');
-  const [sortFilter, setSortFilter] = useState('releaseYear');
+  const sportFilter = SPORT_TYPES.some(({ value }) => value === router.query.sport)
+    ? router.query.sport
+    : 'all';
+  const sortFilter = COUCH_SORT_OPTIONS.some(({ value }) => value === router.query.sort)
+    ? router.query.sort
+    : 'releaseYear';
 
   useEffect(() => {
     if (!router.isReady) return;
     if (router.query.tab === 'feed' || router.query.tab === 'couch') {
       setActiveTab(router.query.tab);
     }
-    if (typeof router.query.sport === 'string') {
-      setSportFilter(router.query.sport);
-    }
-    if (typeof router.query.sort === 'string') {
-      setSortFilter(router.query.sort);
-    }
-  }, [router.isReady, router.query.sort, router.query.sport, router.query.tab]);
+  }, [router.isReady, router.query.tab]);
 
   // Data states
-  const [featured, setFeatured] = useState(null);
+  const [recommendations, setRecommendations] = useState(null);
+  const preferredVideos =
+    loggedIn &&
+    token &&
+    userId &&
+    sportFilter === 'all' &&
+    recommendations?.userId === userId &&
+    recommendations?.token === token
+      ? recommendations.videos
+      : NO_RECOMMENDATIONS;
   const [collections, setCollections] = useState([]);
   const [recentVideos, setRecentVideos] = useState([]);
   const [heroIndex, setHeroIndex] = useState(0);
@@ -75,36 +79,80 @@ export default function Media() {
   const [loadingCouch, setLoadingCouch] = useState(true);
   const [loadingFeed, setLoadingFeed] = useState(true);
 
+  useEffect(() => {
+    if (
+      !router.isReady ||
+      activeTab !== 'couch' ||
+      sportFilter !== 'all' ||
+      !loggedIn ||
+      !token ||
+      !userId
+    ) {
+      return undefined;
+    }
+    const controller = new AbortController();
+    const { signal } = controller;
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://api.thetrickbook.com';
+    async function loadRecommendations() {
+      try {
+        const { data } = await axios.get(`${baseUrl}/api/user/${encodeURIComponent(userId)}`, {
+          headers: { 'x-auth-token': token },
+          signal,
+        });
+        const sports = normalizeCouchSports(data?.sports, SPORT_TYPES);
+        const batches = await Promise.all(
+          sports.map((sport) =>
+            getCouchVideos({
+              sport,
+              sort: 'releaseYear',
+              limit: 8,
+              page: 1,
+              signal,
+            }).catch(() => []),
+          ),
+        );
+        if (!signal.aborted) {
+          setRecommendations({ userId, token, videos: mixCouchSports(sports, batches) });
+        }
+      } catch {
+        if (!signal.aborted) setRecommendations({ userId, token, videos: [] });
+      }
+    }
+    loadRecommendations();
+    return () => controller.abort();
+  }, [activeTab, loggedIn, router.isReady, sportFilter, token, userId]);
+
   // Fetch Couch data
   useEffect(() => {
+    if (!router.isReady || activeTab !== 'couch') return undefined;
+    const controller = new AbortController();
     const fetchCouchData = async () => {
       setLoadingCouch(true);
       try {
-        const [featuredData, collectionsData, videosData] = await Promise.all([
-          getFeatured().catch(() => null),
+        const [collectionsData, videosData] = await Promise.all([
           getCollections({ sport: sportFilter }).catch(() => []),
           getCouchVideos({
             sport: sportFilter,
             sort: sortFilter,
             limit: COUCH_PAGE_SIZE,
             page: 1,
+            signal: controller.signal,
           }).catch(() => []),
         ]);
-        setFeatured(featuredData);
+        if (controller.signal.aborted) return;
         setCollections(collectionsData);
         setRecentVideos(videosData || []);
         setCouchPage(1);
         setHasMoreCouchVideos((videosData || []).length === COUCH_PAGE_SIZE);
       } catch (_error) {
       } finally {
-        setLoadingCouch(false);
+        if (!controller.signal.aborted) setLoadingCouch(false);
       }
     };
 
-    if (activeTab === 'couch') {
-      fetchCouchData();
-    }
-  }, [activeTab, sortFilter, sportFilter]);
+    fetchCouchData();
+    return () => controller.abort();
+  }, [activeTab, router.isReady, sortFilter, sportFilter]);
 
   const updateCouchFilter = (key, value) => {
     const nextQuery = { ...router.query, tab: 'couch' };
@@ -132,17 +180,20 @@ export default function Media() {
   };
 
   const heroVideos = useMemo(() => {
+    const withArtwork = (video) => getCouchArtworkCandidates(video, 'backdrop').length > 0;
+    const preferred = preferredVideos.filter(withArtwork);
+    if (preferred.length) return preferred;
     const seen = new Set();
 
-    return [featured, ...recentVideos].filter((video) => {
-      if (!video || !getCouchArtworkCandidates(video, 'backdrop').length) return false;
+    return recentVideos.filter((video) => {
+      if (!video || !withArtwork(video)) return false;
       if (sportFilter !== 'all' && !video.sportTypes?.includes(sportFilter)) return false;
       const id = video._id || video.slug || video.title;
       if (!id || seen.has(id)) return false;
       seen.add(id);
       return true;
     });
-  }, [featured, recentVideos, sportFilter]);
+  }, [preferredVideos, recentVideos, sportFilter]);
 
   useEffect(() => {
     if (heroVideos.length < 2) return undefined;
@@ -432,6 +483,24 @@ export default function Media() {
                 </div>
               ) : (
                 <div className="space-y-10">
+                  {preferredVideos.length > 0 && (
+                    <section aria-labelledby="couch-for-you">
+                      <h2 id="couch-for-you" className="text-xl font-bold text-foreground">
+                        For You
+                      </h2>
+                      <p className="mb-4 text-sm text-muted-foreground">
+                        Based on the sports you ride.{' '}
+                        <Link href="/settings" className="underline">
+                          Edit your sports
+                        </Link>
+                      </p>
+                      <div className="flex gap-4 overflow-x-auto pb-4">
+                        {preferredVideos.map((video) => (
+                          <VideoCard key={video._id || video.slug} video={video} size="medium" />
+                        ))}
+                      </div>
+                    </section>
+                  )}
                   {/* Show collections if any */}
                   {displayCollections.map((collection) => (
                     <div key={collection._id}>
