@@ -21,7 +21,7 @@ import { AuthContext } from '../auth/AuthContext';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { Input } from '../components/ui/input';
-import { trackSignupCompleted, trackSignupStarted } from '../lib/analytics';
+import { getSignupAttribution, storeSignupTouchForOAuth, trackSignupStarted } from '../lib/analytics';
 
 // Sport categories with icons
 const SPORT_CATEGORIES = [
@@ -164,11 +164,13 @@ export default function Signup() {
   // Land new users on an activation moment (the spots map), not an empty profile.
   const handleGoogleSignIn = async () => {
     trackSignupStarted('google');
+    storeSignupTouchForOAuth();
     signIn('google', { callbackUrl: '/spots' });
   };
 
   const handleAppleSignIn = async () => {
     trackSignupStarted('apple');
+    storeSignupTouchForOAuth();
     signIn('apple', { callbackUrl: '/spots' });
   };
 
@@ -182,8 +184,8 @@ export default function Signup() {
         name,
         email,
         password,
+        signupAttribution: getSignupAttribution(),
       });
-      trackSignupCompleted('email');
 
       const loginResult = await signIn('credentials', { redirect: false, email, password });
       if (loginResult?.error) {

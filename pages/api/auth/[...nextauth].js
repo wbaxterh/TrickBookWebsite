@@ -1,3 +1,4 @@
+import { readSignupTouch, SIGNUP_TOUCH_COOKIE } from '../../../lib/signupAttribution.mjs';
 // pages/api/auth/[...nextauth].js
 
 import axios from 'axios';
@@ -24,7 +25,9 @@ function generateAppleClientSecret() {
   });
 }
 
-export default NextAuth({
+export default function auth(req, res) {
+  const signupAttribution = readSignupTouch(req.cookies?.[SIGNUP_TOUCH_COOKIE]);
+  return NextAuth(req, res, {
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,
@@ -38,6 +41,7 @@ export default NextAuth({
         try {
           const response = await axios.post(`${baseUrl}/api/auth/google-auth`, {
             tokenId: tokens.id_token,
+            signupAttribution,
           });
 
           const jwtToken = response.data;
@@ -70,6 +74,7 @@ export default NextAuth({
         try {
           const response = await axios.post(`${baseUrl}/api/auth/apple-auth`, {
             identityToken: tokens.id_token,
+            signupAttribution,
             email: profile.email || null,
             fullName: profile.name
               ? `${profile.name.firstName || ''} ${profile.name.lastName || ''}`.trim()
@@ -178,3 +183,4 @@ export default NextAuth({
     signIn: '/login',
   },
 });
+}

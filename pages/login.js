@@ -1,3 +1,4 @@
+import { storeSignupTouchForOAuth } from '../lib/analytics';
 import { useFormik } from 'formik';
 import { Loader2, Lock, Mail } from 'lucide-react';
 import Head from 'next/head';
@@ -93,11 +94,13 @@ export default function Login() {
 
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
+    storeSignupTouchForOAuth();
     signIn('google', { callbackUrl: getCallbackUrl() });
   };
 
   const handleAppleSignIn = async () => {
     setIsAppleLoading(true);
+    storeSignupTouchForOAuth();
     signIn('apple', { callbackUrl: getCallbackUrl() });
   };
 
