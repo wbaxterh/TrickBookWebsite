@@ -4,10 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import EventCard from '../../components/events/EventCard';
 import EventEmptyState from '../../components/events/EventEmptyState';
 import EventFilters from '../../components/events/EventFilters';
+import { EventSaveFeedback, useEventSaves } from '../../components/events/EventSavesProvider';
 import { Button } from '../../components/ui/button';
 import { EVENT_FIXTURES } from '../../data/eventFixtures';
 import { getEvents } from '../../lib/apiEvents';
 import { selectedFilterCount } from '../../lib/discoveryFilters';
+import { getEventId } from '../../lib/eventSaves';
 import { eventDistanceMiles } from '../../lib/geo';
 
 const DEFAULT_FILTERS = {
@@ -20,7 +22,6 @@ const DEFAULT_FILTERS = {
   registration: 'all',
 };
 
-const SAVED_STORAGE_KEY = 'trickbook:saved-events';
 const COORDS_STORAGE_KEY = 'trickbook:user-coords';
 const useFixtures = process.env.NEXT_PUBLIC_EVENTS_USE_FIXTURES === 'true';
 
@@ -71,7 +72,7 @@ function toApiFilters(filters) {
 export default function EventsPage() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [activeTab, setActiveTab] = useState('foryou');
-  const [savedIds, setSavedIds] = useState(new Set());
+  const { savedIds, pendingIds, ready, syncing, toggleSave } = useEventSaves();
   const [coords, setCoords] = useState(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState('');
@@ -90,10 +91,6 @@ export default function EventsPage() {
   const [allUnavailable, setAllUnavailable] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(window.localStorage.getItem(SAVED_STORAGE_KEY) || '[]');
-      setSavedIds(new Set(saved));
-    } catch (_error) {}
     try {
       const stored = window.localStorage.getItem(COORDS_STORAGE_KEY);
       if (stored) setCoords(JSON.parse(stored));
@@ -218,16 +215,6 @@ export default function EventsPage() {
   }, [forYouRaw, coords, filters.radius]);
 
   const updateFilter = (key, value) => setFilters((current) => ({ ...current, [key]: value }));
-
-  const toggleSave = (event) => {
-    setSavedIds((current) => {
-      const next = new Set(current);
-      if (next.has(event._id)) next.delete(event._id);
-      else next.add(event._id);
-      window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify([...next]));
-      return next;
-    });
-  };
 
   const requestLocation = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -373,6 +360,7 @@ export default function EventsPage() {
           </div>
 
           {locationError && <p className="text-sm text-red-500 mb-4">{locationError}</p>}
+          <EventSaveFeedback />
 
           {isForYou ? (
             forYouLoading ? (
@@ -383,7 +371,9 @@ export default function EventsPage() {
                   <EventCard
                     key={event._id}
                     event={event}
-                    saved={savedIds.has(event._id)}
+                    saved={savedIds.has(getEventId(event))}
+                    saveDisabled={!ready || syncing || pendingIds.has(getEventId(event))}
+                    saving={pendingIds.has(getEventId(event))}
                     onToggleSave={toggleSave}
                     distanceMi={mi}
                   />
@@ -404,7 +394,9 @@ export default function EventsPage() {
                   <EventCard
                     key={event._id}
                     event={event}
-                    saved={savedIds.has(event._id)}
+                    saved={savedIds.has(getEventId(event))}
+                    saveDisabled={!ready || syncing || pendingIds.has(getEventId(event))}
+                    saving={pendingIds.has(getEventId(event))}
                     onToggleSave={toggleSave}
                     distanceMi={eventDistanceMiles(event, coords)}
                   />
