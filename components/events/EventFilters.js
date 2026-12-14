@@ -26,7 +26,7 @@ export default function EventFilters({ filters, onChange, onReset }) {
       search={
         <label className="relative block">
           <span className="sr-only">Search events</span>
-          <Search className={iconClass} />
+          <Search className={iconClass} aria-hidden="true" />
           <input
             value={filters.q}
             onChange={(event) => onChange('q', event.target.value)}
@@ -52,9 +52,10 @@ export default function EventFilters({ filters, onChange, onReset }) {
         </label>
       }
     >
-      <label className="relative block">
+      {/* Keep the icon centered on its input, not a taller neighboring grid cell. */}
+      <label className="relative block self-start">
         <span className="sr-only">Location</span>
-        <LocateFixed className={iconClass} />
+        <LocateFixed className={iconClass} aria-hidden="true" />
         <input
           value={filters.location}
           onChange={(event) => onChange('location', event.target.value)}
@@ -82,8 +83,8 @@ export default function EventFilters({ filters, onChange, onReset }) {
           For you only; requires your location.
         </span>
       </label>
-      <div className="relative">
-        <CalendarDays className={iconClass} />
+      <div className="relative self-start">
+        <CalendarDays className={iconClass} aria-hidden="true" />
         <select
           value={filters.date}
           onChange={(event) => onChange('date', event.target.value)}
