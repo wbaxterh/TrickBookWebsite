@@ -18,7 +18,8 @@ import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../auth/AuthContext';
 import { getMyHomies } from '../../lib/apiHomies';
 import { sendSharedContent, startConversation } from '../../lib/apiMessages';
-import { addSpotToList, createSpotList, generateSpotSlug, getSpotLists } from '../../lib/apiSpots';
+import { addSpotToList, createSpotList, getSpotLists } from '../../lib/apiSpots';
+import { spotDetailHref as detailHref } from '../../lib/eventSpot';
 import UserAvatar from '../UserAvatar';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -37,12 +38,6 @@ const CATEGORY_COLORS = {
 
 function locationOf(spot) {
   return [spot.city, spot.state, spot.country].filter(Boolean).join(', ');
-}
-
-function detailHref(spot) {
-  const slug = generateSpotSlug(spot.name || 'spot');
-  const stateSlug = (spot.state || 'unknown').toLowerCase().replace(/\s+/g, '-');
-  return `/spots/${stateSlug}/${slug}?id=${spot._id}`;
 }
 
 /**

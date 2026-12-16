@@ -35,7 +35,7 @@ import {
 } from '../../../components/ui/dialog';
 import { Input } from '../../../components/ui/input';
 import { Separator } from '../../../components/ui/separator';
-import { getSpotData } from '../../../lib/apiSpots';
+import { spotDetailHref } from '../../../lib/eventSpot';
 
 // US State names mapping
 const STATE_NAMES = {
@@ -92,14 +92,57 @@ const STATE_NAMES = {
   dc: 'Washington D.C.',
 };
 
-export default function SpotDetail() {
-  const router = useRouter();
-  const { state, spotSlug, id } = router.query;
-  const { loggedIn } = useContext(AuthContext);
+export async function getServerSideProps({ query, res }) {
+  res.setHeader('Cache-Control', 'private, no-store');
+  const { id } = query;
+  if (typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id)) return { notFound: true };
+  const api = (process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.thetrickbook.com/api').replace(
+    /\/+$/,
+    '',
+  );
+  const response = await fetch(`${api}/spots/${id}`, { signal: AbortSignal.timeout(8000) });
+  if (response.status === 404) return { notFound: true };
+  if (!response.ok) throw new Error(`Spot API returned ${response.status}`);
+  const data = await response.json();
+  if (
+    data._id !== id.toLowerCase() ||
+    data.approvalStatus !== 'approved' ||
+    data.isPublic !== true
+  ) {
+    return { notFound: true };
+  }
+  // Only serialize fields used by the public page into the initial HTML.
+  const fields = [
+    '_id',
+    'name',
+    'city',
+    'state',
+    'country',
+    'tags',
+    'category',
+    'parkType',
+    'description',
+    'latitude',
+    'longitude',
+    'images',
+    'imageURL',
+    'passAffiliation',
+    'popularityTier',
+    'website',
+    'resortInfo',
+    'lodging',
+    'videos',
+    'articles',
+  ];
+  const spot = Object.fromEntries(
+    fields.filter((key) => Object.hasOwn(data, key)).map((key) => [key, data[key]]),
+  );
+  return { props: { spot } };
+}
 
-  const [spot, setSpot] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+export default function SpotDetail({ spot }) {
+  const router = useRouter();
+  const { loggedIn } = useContext(AuthContext);
   const { token } = useContext(AuthContext);
 
   // Trick history
@@ -117,29 +160,8 @@ export default function SpotDetail() {
   const [submitting, setSubmitting] = useState(false);
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://api.thetrickbook.com';
-  const stateName = STATE_NAMES[state?.toLowerCase()] || state?.toUpperCase();
-
-  useEffect(() => {
-    if (!id) return;
-
-    const fetchSpot = async () => {
-      setLoading(true);
-      try {
-        const data = await getSpotData(id);
-        if (data) {
-          setSpot(data);
-        } else {
-          setError('Spot not found');
-        }
-      } catch (_err) {
-        setError('Failed to load spot');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchSpot();
-  }, [id]);
+  const stateName = STATE_NAMES[spot.state?.toLowerCase()] || spot.state || spot.country;
+  const location = [spot.city, stateName].filter(Boolean).join(', ');
 
   // Fetch trick history when spot loads
   useEffect(() => {
@@ -226,46 +248,18 @@ export default function SpotDetail() {
     ? `https://www.google.com/maps/search/?api=1&query=${spot.latitude},${spot.longitude}`
     : null;
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="flex flex-col items-center">
-          <Loader2 className="h-8 w-8 animate-spin text-yellow-500" />
-          <p className="mt-4 text-muted-foreground">Loading spot...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !spot) {
-    return (
-      <div className="min-h-screen bg-background">
-        <div className="container py-16">
-          <div className="flex flex-col items-center justify-center text-center">
-            <MapPin className="h-16 w-16 text-muted-foreground mb-4" />
-            <h1 className="text-2xl font-semibold text-foreground mb-2">
-              {error || 'Spot not found'}
-            </h1>
-            <Button variant="outline" onClick={() => router.back()} className="mt-4">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Go Back
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <>
       <Head>
-        <title>
-          {spot.name} - Skate Spot in {stateName} | The Trick Book
-        </title>
+        <title>{`${spot.name}${location ? ` in ${location}` : ''} | TrickBook Spots`}</title>
+        <link rel="canonical" href={`https://thetrickbook.com${spotDetailHref(spot)}`} />
         <link rel="icon" href="/favicon.png" />
         <meta
           name="description"
-          content={`${spot.name} skate spot in ${spot.city}, ${stateName}. ${spot.description || 'Find directions, photos, and info.'}`}
+          content={`${spot.name}${location ? ` in ${location}` : ''}. ${spot.description || 'Find directions, photos, and info.'}`.slice(
+            0,
+            160,
+          )}
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>

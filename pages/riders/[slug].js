@@ -13,6 +13,10 @@ export default function EditorialRiderProfile({ rider }) {
     <>
       <Head>
         <title>{`${rider.canonicalName} | Riders | TrickBook`}</title>
+        <link
+          rel="canonical"
+          href={`https://thetrickbook.com/riders/${encodeURIComponent(rider.slug)}`}
+        />
         <meta
           name="description"
           content={rider.biography?.slice(0, 155) || `${rider.canonicalName} on TrickBook.`}
