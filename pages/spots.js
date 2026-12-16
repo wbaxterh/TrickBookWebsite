@@ -2,6 +2,7 @@ import { ArrowLeft, List, Loader2, Map as MapIcon, MapPin, Plus } from 'lucide-r
 import dynamic from 'next/dynamic';
 import Head from 'next/head';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../auth/AuthContext';
 import SpotDetailPanel from '../components/spots/SpotDetailPanel';
@@ -154,6 +155,15 @@ export default function Spots() {
   const [spotsByCountry, setSpotsByCountry] = useState({});
   const [loading, setLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('all'); // sport
+  const {
+    query: { sport },
+  } = useRouter();
+  useEffect(() => {
+    if (SPORT_CATEGORIES.some((item) => item.id === sport)) {
+      setSelectedCategory(sport);
+      setSelectedType('all');
+    }
+  }, [sport]);
   const [selectedType, setSelectedType] = useState('all'); // venue type (category)
   const [selectedCountry, setSelectedCountry] = useState('all');
   const [viewMode, setViewMode] = useState('map'); // 'map' or 'list'

@@ -1,5 +1,6 @@
 import { CalendarDays, LayoutList, Loader2, MapPin, Navigation, Sparkles, X } from 'lucide-react';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import EventCard from '../../components/events/EventCard';
 import EventEmptyState from '../../components/events/EventEmptyState';
@@ -9,6 +10,7 @@ import { Button } from '../../components/ui/button';
 import { EVENT_FIXTURES } from '../../data/eventFixtures';
 import { getEvents } from '../../lib/apiEvents';
 import { selectedFilterCount } from '../../lib/discoveryFilters';
+import { SPORT_OPTIONS } from '../../lib/eventFormatters';
 import { getEventId } from '../../lib/eventSaves';
 import { eventDistanceMiles } from '../../lib/geo';
 
@@ -71,6 +73,13 @@ function toApiFilters(filters) {
 
 export default function EventsPage() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const {
+    query: { sport },
+  } = useRouter();
+  useEffect(() => {
+    if (SPORT_OPTIONS.some((item) => item.id === sport))
+      setFilters((current) => ({ ...current, sport }));
+  }, [sport]);
   const [activeTab, setActiveTab] = useState('foryou');
   const { savedIds, pendingIds, ready, syncing, toggleSave } = useEventSaves();
   const [coords, setCoords] = useState(null);

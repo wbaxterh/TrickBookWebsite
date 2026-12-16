@@ -4,8 +4,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { signIn } from 'next-auth/react';
-import { useContext, useEffect, useState } from 'react';
-import { AuthContext } from '../auth/AuthContext';
+import { useEffect, useState } from 'react';
 import Header from '../components/Header';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
@@ -30,7 +29,6 @@ const validate = (values) => {
 };
 
 export default function Login() {
-  const { logIn } = useContext(AuthContext);
   const [loginError, setLoginError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
@@ -77,7 +75,6 @@ export default function Login() {
             setLoginError(result.error);
           }
         } else if (result?.ok) {
-          logIn(null, values.email);
           router.push(getCallbackUrl());
         } else {
           setLoginError('An unknown error occurred');
