@@ -291,7 +291,9 @@ export default function AnalyticsDashboard() {
         setData({});
         setLoading(false);
       });
-    return () => { stale = true; };
+    return () => {
+      stale = true;
+    };
   }, [token, days, trafficMode]);
 
   if (loggedIn === null || !loggedIn || role !== 'admin') return null;
@@ -613,14 +615,14 @@ export default function AnalyticsDashboard() {
 
             {/* Website */}
             <h2 className="text-lg font-semibold text-foreground mb-4">Website</h2>
-            <TrafficQuality quality={data.overview?.quality} mode={trafficMode} onChange={setTrafficMode} />
+            <TrafficQuality
+              quality={data.overview?.quality}
+              mode={trafficMode}
+              onChange={setTrafficMode}
+            />
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
               <StatCard label="Pageviews" value={data.overview?.pageviews || 0} icon={Eye} />
-              <StatCard
-                label="Sessions"
-                value={data.overview?.uniqueSessions || 0}
-                icon={Users}
-              />
+              <StatCard label="Sessions" value={data.overview?.uniqueSessions || 0} icon={Users} />
               <StatCard
                 label="CTA Clicks"
                 value={data.overview?.ctaClicks || 0}
@@ -897,33 +899,52 @@ export default function AnalyticsDashboard() {
 
 function TrafficQuality({ quality, mode, onChange }) {
   if (!quality) return <p role="alert">Traffic filtering unavailable. Counts may include bots.</p>;
-  const rate = row => row.sessions ? (100 * row.signups / row.sessions).toFixed(2) + '%' : 'N/A';
+  const rate = (row) =>
+    row.sessions ? ((100 * row.signups) / row.sessions).toFixed(2) + '%' : 'N/A';
   return (
     <section className="mb-6 space-y-3 text-sm">
       <label className="flex gap-2 items-center">
-        <input type="checkbox" checked={mode === 'all'}
-          onChange={e => onChange(e.target.checked ? 'all' : 'filtered')} />
+        <input
+          type="checkbox"
+          checked={mode === 'all'}
+          onChange={(e) => onChange(e.target.checked ? 'all' : 'filtered')}
+        />
         Include suspected bots and automated browsers
       </label>
       <p className="text-muted-foreground">
-        Sessions with automation signals (all traffic): {Object.entries(quality.breakdown)
-          .map(([name, count]) => name + ': ' + count).join(' / ') || 'None detected'}.
-        Browser signatures are estimates.
+        Sessions with automation signals (all traffic):{' '}
+        {Object.entries(quality.breakdown)
+          .map(([name, count]) => name + ': ' + count)
+          .join(' / ') || 'None detected'}
+        . Browser signatures are estimates.
       </p>
       <details>
         <summary className="cursor-pointer font-medium">
           Web signup conversion: {rate(quality)} ({quality.signups} of {quality.sessions} sessions)
         </summary>
         <p className="my-2 text-muted-foreground">
-          First recorded campaign or referring site. Pageview and signup must share a session in this period.
-          Up to 12 sources, ordered by converted sessions.
+          First recorded campaign or referring site. Pageview and signup must share a session in
+          this period. Up to 12 sources, ordered by converted sessions.
         </p>
         <table className="w-full text-left">
-          <thead><tr><th>Source</th><th>Sessions</th><th>Converted</th><th>Rate</th></tr></thead>
-          <tbody>{quality.sources.map(row => (
-            <tr key={row.name}><td className="break-all">{row.name}</td><td>{row.sessions}</td>
-              <td>{row.signups}</td><td>{rate(row)}</td></tr>
-          ))}</tbody>
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Sessions</th>
+              <th>Converted</th>
+              <th>Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {quality.sources.map((row) => (
+              <tr key={row.name}>
+                <td className="break-all">{row.name}</td>
+                <td>{row.sessions}</td>
+                <td>{row.signups}</td>
+                <td>{rate(row)}</td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </details>
     </section>

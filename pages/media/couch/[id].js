@@ -26,14 +26,28 @@ export default function CouchVideoPage({ initialVideo }) {
   const [userReaction, setUserReaction] = useState({ love: false, respect: false });
 
   const videoId = video?._id;
+  const options = video?.watchOptions || [];
   const externalWatch =
-    video?.watchOptions?.find((option) => option.access === 'free') || video?.watchOptions?.[0];
+    options.find((option) => option.access === 'free') ||
+    options.find((option) => option.access !== 'parts_or_trailer') ||
+    options[0];
+  const preview =
+    !externalWatch?.embedUrl && video?.rights?.hostingStatus === 'external_only'
+      ? options.find(
+          (option) =>
+            option.access === 'parts_or_trailer' &&
+            option.isOfficialPublisher &&
+            option.embedUrl &&
+            option.url,
+        )
+      : null;
+  const embedUrl = externalWatch?.embedUrl || preview?.embedUrl;
   const poster = video?.thumbnails?.backdrop || video?.thumbnails?.poster || video?.driveThumbnail;
   const canonical = `${SITE_URL}/media/couch/${video.slug || video._id}`;
 
   useEffect(() => {
     if (!videoId) return;
-    if (externalWatch?.embedUrl) {
+    if (embedUrl) {
       setStream(null);
     } else {
       getVideoStreamUrl(videoId)
@@ -41,7 +55,7 @@ export default function CouchVideoPage({ initialVideo }) {
         .catch(() => setStream(null));
     }
     if (token) getVideoReaction(videoId, token).then(setUserReaction);
-  }, [externalWatch?.embedUrl, token, videoId]);
+  }, [embedUrl, token, videoId]);
 
   const handleReaction = async (type) => {
     if (!token) {
@@ -76,23 +90,31 @@ export default function CouchVideoPage({ initialVideo }) {
       : undefined,
     url: canonical,
     sameAs: [
-      ...(video.sourceRecords || []).map((source) => source.url),
-      ...(video.watchOptions || []).map((option) => option.url),
+      ...new Set(
+        [...(video.sourceRecords || []), ...options]
+          .map((source) => source.url)
+          .filter(
+            (url) =>
+              url &&
+              !options.some((option) => option.access === 'parts_or_trailer' && option.url === url),
+          ),
+      ),
     ],
   };
 
-  const videoSchema = externalWatch?.embedUrl
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'VideoObject',
-        name: video.title,
-        description: video.description,
-        thumbnailUrl: poster ? [poster] : undefined,
-        uploadDate: video.releaseYear ? `${video.releaseYear}-01-01` : undefined,
-        embedUrl: externalWatch.embedUrl,
-        url: externalWatch.url,
-      }
-    : null;
+  const videoSchema =
+    externalWatch?.embedUrl && externalWatch.access !== 'parts_or_trailer'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'VideoObject',
+          name: video.title,
+          description: video.description,
+          thumbnailUrl: poster ? [poster] : undefined,
+          uploadDate: video.releaseYear ? `${video.releaseYear}-01-01` : undefined,
+          embedUrl: externalWatch.embedUrl,
+          url: externalWatch.url,
+        }
+      : null;
 
   return (
     <>
@@ -136,10 +158,12 @@ export default function CouchVideoPage({ initialVideo }) {
           <article className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
             <div>
               <div className="aspect-video overflow-hidden rounded-xl bg-black shadow-2xl">
-                {externalWatch?.embedUrl ? (
+                {embedUrl ? (
                   <iframe
-                    src={externalWatch.embedUrl}
-                    title={`Watch ${video.title}`}
+                    src={embedUrl}
+                    title={
+                      preview ? `Preview: ${preview.label || video.title}` : `Watch ${video.title}`
+                    }
                     className="h-full w-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
@@ -163,6 +187,19 @@ export default function CouchVideoPage({ initialVideo }) {
                 )}
               </div>
 
+              {preview && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Preview:{' '}
+                  <a
+                    href={preview.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    {preview.label || 'Watch excerpt'}
+                  </a>
+                </p>
+              )}
               <p className="mt-7 text-sm font-bold uppercase tracking-[0.2em] text-yellow-500">
                 {video.releaseYear || 'Action Sports'} {video.sportTypes?.[0] || ''}{' '}
                 {video.type || 'Video'}
