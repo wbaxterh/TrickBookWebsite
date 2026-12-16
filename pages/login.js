@@ -9,6 +9,7 @@ import Header from '../components/Header';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { Input } from '../components/ui/input';
+import { storeSignupTouchForOAuth } from '../lib/analytics';
 import { getRecoveryMessage } from '../lib/authRecovery';
 
 const validate = (values) => {
@@ -90,11 +91,13 @@ export default function Login() {
 
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
+    storeSignupTouchForOAuth();
     signIn('google', { callbackUrl: getCallbackUrl() });
   };
 
   const handleAppleSignIn = async () => {
     setIsAppleLoading(true);
+    storeSignupTouchForOAuth();
     signIn('apple', { callbackUrl: getCallbackUrl() });
   };
 
