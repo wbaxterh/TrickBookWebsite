@@ -6,6 +6,7 @@ import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../../auth/AuthContext';
 import CouchComments from '../../../components/media/CouchComments';
 import VideoPlayer from '../../../components/media/VideoPlayer';
+import VerifiedPerformances from '../../../components/VerifiedPerformances';
 import {
   addVideoReaction,
   getVideoReaction,
@@ -261,6 +262,7 @@ export default function CouchVideoPage({ initialVideo }) {
                 </button>
               </div>
 
+              <VerifiedPerformances kind="film" id={videoId} />
               {video.description && (
                 <p className="mt-7 max-w-4xl text-lg leading-8 text-muted-foreground">
                   {video.description}
