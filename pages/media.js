@@ -186,7 +186,7 @@ export default function Media() {
     const seen = new Set();
 
     return recentVideos.filter((video) => {
-      if (!video || !withArtwork(video)) return false;
+      if (!video || video.availabilityStatus === 'unavailable' || !withArtwork(video)) return false;
       if (sportFilter !== 'all' && !video.sportTypes?.includes(sportFilter)) return false;
       const id = video._id || video.slug || video.title;
       if (!id || seen.has(id)) return false;

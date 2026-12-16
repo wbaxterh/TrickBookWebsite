@@ -71,7 +71,7 @@ export default function VideoCard({
       {/* Content Type Badge */}
       {video.type && (
         <div className="absolute top-2 left-2 bg-yellow-500 text-black text-xs font-medium px-2 py-0.5 rounded capitalize">
-          {video.type}
+          {video.availabilityStatus === 'unavailable' ? 'Unavailable' : video.type}
         </div>
       )}
 
@@ -99,15 +99,17 @@ export default function VideoCard({
       </div>
 
       {/* Play Button on Hover */}
-      <div
-        className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
-          isHovered ? 'opacity-100' : 'opacity-0'
-        }`}
-      >
-        <div className="w-14 h-14 rounded-full bg-yellow-500 flex items-center justify-center shadow-lg transform transition-transform group-hover:scale-110">
-          <Play className="h-7 w-7 text-black ml-1" fill="currentColor" />
+      {video.availabilityStatus !== 'unavailable' && (
+        <div
+          className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
+            isHovered ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          <div className="w-14 h-14 rounded-full bg-yellow-500 flex items-center justify-center shadow-lg transform transition-transform group-hover:scale-110">
+            <Play className="h-7 w-7 text-black ml-1" fill="currentColor" />
+          </div>
         </div>
-      </div>
+      )}
     </Link>
   );
 }
