@@ -14,6 +14,7 @@ import { CategoryProvider } from '../auth/CategoryContext';
 import { EventSavesProvider } from '../components/events/EventSavesProvider';
 import Layout from '../components/layout';
 import PostHogProvider from '../components/PostHogProvider';
+import RiderSetup from '../components/RiderSetup';
 import { ThemeProvider } from '../components/theme-provider';
 import { ToastProvider } from '../components/ui/toast';
 import muiTheme from '../config/theme';
@@ -55,6 +56,7 @@ function App({ Component, pageProps: { session, ...pageProps } }) {
               <CategoryProvider>
                 <ToastProvider>
                   <Layout>
+                    <RiderSetup />
                     {pathname.startsWith('/events') ? (
                       <EventSavesProvider>
                         <Component {...pageProps} />
