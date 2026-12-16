@@ -209,6 +209,7 @@ function CustomTooltip({ active, payload, label }) {
 export default function AnalyticsDashboard() {
   const { loggedIn, role, token } = useContext(AuthContext);
   const router = useRouter();
+  const [trafficMode, setTrafficMode] = useState('filtered');
   const [days, setDays] = useState(30);
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState({});
@@ -222,19 +223,20 @@ export default function AnalyticsDashboard() {
 
   useEffect(() => {
     if (!token) return;
+    let stale = false;
     setLoading(true);
     setData({});
 
     Promise.all([
-      fetchOverview(token, days).catch(() => null),
-      fetchTraffic(token, days).catch(() => []),
-      fetchPages(token, days).catch(() => []),
-      fetchSections(token, days).catch(() => []),
-      fetchScrollDepth(token, days).catch(() => []),
-      fetchCtas(token, days).catch(() => []),
-      fetchAppStores(token, days).catch(() => []),
-      fetchFunnel(token, days).catch(() => ({ steps: [] })),
-      fetchReferrers(token, days).catch(() => []),
+      fetchOverview(token, days, trafficMode).catch(() => null),
+      fetchTraffic(token, days, trafficMode).catch(() => []),
+      fetchPages(token, days, trafficMode).catch(() => []),
+      fetchSections(token, days, trafficMode).catch(() => []),
+      fetchScrollDepth(token, days, trafficMode).catch(() => []),
+      fetchCtas(token, days, trafficMode).catch(() => []),
+      fetchAppStores(token, days, trafficMode).catch(() => []),
+      fetchFunnel(token, days, trafficMode).catch(() => ({ steps: [] })),
+      fetchReferrers(token, days, trafficMode).catch(() => []),
       fetchAppUsers(token, days).catch(() => null),
       fetchDownloads(token, days).catch(() => null),
       fetchRetention(token, days).catch(() => null),
@@ -262,6 +264,7 @@ export default function AnalyticsDashboard() {
           clientVersions,
           wpr,
         ]) => {
+          if (stale) return;
           setData({
             overview: overview || {},
             traffic: traffic || [],
@@ -284,10 +287,12 @@ export default function AnalyticsDashboard() {
         },
       )
       .catch(() => {
+        if (stale) return;
         setData({});
         setLoading(false);
       });
-  }, [token, days]);
+    return () => { stale = true; };
+  }, [token, days, trafficMode]);
 
   if (loggedIn === null || !loggedIn || role !== 'admin') return null;
 
@@ -608,10 +613,11 @@ export default function AnalyticsDashboard() {
 
             {/* Website */}
             <h2 className="text-lg font-semibold text-foreground mb-4">Website</h2>
+            <TrafficQuality quality={data.overview?.quality} mode={trafficMode} onChange={setTrafficMode} />
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
               <StatCard label="Pageviews" value={data.overview?.pageviews || 0} icon={Eye} />
               <StatCard
-                label="Unique Visitors"
+                label="Sessions"
                 value={data.overview?.uniqueSessions || 0}
                 icon={Users}
               />
@@ -654,7 +660,7 @@ export default function AnalyticsDashboard() {
                       dataKey="uniqueVisitors"
                       stroke="#22c55e"
                       strokeWidth={2}
-                      name="Unique Visitors"
+                      name="Sessions"
                       dot={false}
                     />
                   </LineChart>
@@ -666,7 +672,7 @@ export default function AnalyticsDashboard() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
               {/* Conversion Funnel */}
-              <ChartCard title="Conversion Funnel">
+              <ChartCard title="Funnel event counts">
                 {funnelSteps.length > 0 ? (
                   <div className="space-y-3">
                     {funnelSteps.map((step, i) => {
@@ -847,7 +853,7 @@ export default function AnalyticsDashboard() {
                         </span>
                         <div className="flex gap-4 text-right shrink-0">
                           <span className="text-muted-foreground">
-                            {page.uniqueVisitors} visitors
+                            {page.uniqueVisitors} sessions
                           </span>
                           <span className="font-semibold text-foreground">{page.views} views</span>
                         </div>
@@ -886,5 +892,40 @@ export default function AnalyticsDashboard() {
         )}
       </AdminLayout>
     </>
+  );
+}
+
+function TrafficQuality({ quality, mode, onChange }) {
+  if (!quality) return <p role="alert">Traffic filtering unavailable. Counts may include bots.</p>;
+  const rate = row => row.sessions ? (100 * row.signups / row.sessions).toFixed(2) + '%' : 'N/A';
+  return (
+    <section className="mb-6 space-y-3 text-sm">
+      <label className="flex gap-2 items-center">
+        <input type="checkbox" checked={mode === 'all'}
+          onChange={e => onChange(e.target.checked ? 'all' : 'filtered')} />
+        Include suspected bots and automated browsers
+      </label>
+      <p className="text-muted-foreground">
+        Sessions with automation signals (all traffic): {Object.entries(quality.breakdown)
+          .map(([name, count]) => name + ': ' + count).join(' / ') || 'None detected'}.
+        Browser signatures are estimates.
+      </p>
+      <details>
+        <summary className="cursor-pointer font-medium">
+          Web signup conversion: {rate(quality)} ({quality.signups} of {quality.sessions} sessions)
+        </summary>
+        <p className="my-2 text-muted-foreground">
+          First recorded campaign or referring site. Pageview and signup must share a session in this period.
+          Up to 12 sources, ordered by converted sessions.
+        </p>
+        <table className="w-full text-left">
+          <thead><tr><th>Source</th><th>Sessions</th><th>Converted</th><th>Rate</th></tr></thead>
+          <tbody>{quality.sources.map(row => (
+            <tr key={row.name}><td className="break-all">{row.name}</td><td>{row.sessions}</td>
+              <td>{row.signups}</td><td>{rate(row)}</td></tr>
+          ))}</tbody>
+        </table>
+      </details>
+    </section>
   );
 }
