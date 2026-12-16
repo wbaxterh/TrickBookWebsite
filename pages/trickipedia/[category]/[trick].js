@@ -23,6 +23,7 @@ import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../../auth/AuthContext';
 import PageHeader from '../../../components/PageHeader';
 import TrickProgressionSection from '../../../components/TrickProgressionSection';
+import VerifiedPerformances from '../../../components/VerifiedPerformances';
 import { getSortedTricksData, getTrickNetwork } from '../../../lib/apiTrickipedia';
 import { addTrickFromTrickipedia, getUserTrickLists } from '../../../lib/apiTrickLists';
 import styles from '../../../styles/trickipedia.module.css';
@@ -174,6 +175,7 @@ export default function TrickDetailPage() {
               <Typography variant="h5" className="mb-3">
                 {trickData.description}
               </Typography>
+              <VerifiedPerformances kind="trick" id={trickData.id} />
               {featuredTutorial && (
                 <Box component="section" className={styles.featuredTutorial}>
                   <Typography variant="overline">Featured lesson</Typography>
