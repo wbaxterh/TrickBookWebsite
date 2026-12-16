@@ -1,4 +1,5 @@
 import { getEvents } from '../lib/apiEvents';
+import { getSortedTricksDataOrThrow } from '../lib/apiTrickipedia';
 import { SPORT_OPTIONS } from '../lib/eventFormatters';
 import { getSnowboardFilms } from '../lib/filmCatalog';
 
@@ -27,6 +28,18 @@ async function getAllEvents(view) {
 }
 
 export async function getServerSideProps({ res }) {
+  const trickPaths = new Set(['/trickipedia']);
+  try {
+    const tricks = await getSortedTricksDataOrThrow();
+    for (const trick of tricks) {
+      if (!trick.category || !trick.url) continue;
+      const category = encodeURIComponent(trick.category.trim().toLowerCase().replace(/\s+/g, '-'));
+      trickPaths.add(`/trickipedia/${category}`);
+      trickPaths.add(`/trickipedia/${category}/${encodeURIComponent(trick.url)}`);
+    }
+  } catch (error) {
+    console.error('Trickipedia sitemap unavailable:', error.message);
+  }
   let films = [];
   let events = [];
   try {
@@ -76,6 +89,10 @@ export async function getServerSideProps({ res }) {
   }));
   const urls = [
     { loc: 'https://thetrickbook.com/', priority: '1.0' },
+    ...Array.from(trickPaths, (path) => ({
+      loc: `https://thetrickbook.com${path}`,
+      priority: '0.8',
+    })),
     { loc: 'https://thetrickbook.com/events', priority: '0.9' },
     ...sportUrls,
     ...regionUrls,

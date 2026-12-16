@@ -2,6 +2,7 @@ import {
   Bell,
   CalendarDays,
   ExternalLink,
+  Loader2,
   MapPin,
   Navigation,
   Radio,
@@ -30,13 +31,25 @@ const STATUS_CLASSES = {
   live: 'bg-red-500 text-white border-red-500',
 };
 
-export default function EventCard({ event, saved = false, onToggleSave, distanceMi = null }) {
+export default function EventCard({
+  event,
+  saved = false,
+  onToggleSave,
+  saveDisabled = false,
+  saving = false,
+  distanceMi = null,
+}) {
   const date = formatEventDate(event);
   const sport = getSportMeta(getPrimarySport(event));
   const status = getEventStatus(event);
   const action = getEventAction(event);
   const detailUrl = `/events/${event.slug || event._id}`;
   const distanceLabel = formatDistance(distanceMi);
+  const saveIcon = saving ? (
+    <Loader2 className="h-4 w-4 animate-spin" />
+  ) : (
+    <Bell className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} />
+  );
 
   return (
     <Card className="group h-full overflow-hidden border-border hover:border-yellow-500 transition-all duration-200">
@@ -57,14 +70,17 @@ export default function EventCard({ event, saved = false, onToggleSave, distance
             <button
               type="button"
               onClick={() => onToggleSave(event)}
-              className={`absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border shadow-lg backdrop-blur-sm transition-colors ${
+              disabled={saveDisabled}
+              aria-pressed={saved}
+              aria-busy={saving}
+              className={`absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border shadow-lg backdrop-blur-sm transition-colors disabled:opacity-60 ${
                 saved
                   ? 'border-yellow-400 bg-yellow-400 text-black'
                   : 'border-white/50 bg-black/70 text-white hover:border-yellow-400 hover:text-yellow-400'
               }`}
               aria-label={saved ? `Remove ${event.title} from saved events` : `Save ${event.title}`}
             >
-              <Bell className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} />
+              {saveIcon}
             </button>
           )}
         </div>

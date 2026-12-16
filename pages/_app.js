@@ -11,8 +11,10 @@ import { appWithTranslation } from 'next-i18next';
 import { useEffect } from 'react';
 import { AuthProvider } from '../auth/AuthContext';
 import { CategoryProvider } from '../auth/CategoryContext';
+import { EventSavesProvider } from '../components/events/EventSavesProvider';
 import Layout from '../components/layout';
 import PostHogProvider from '../components/PostHogProvider';
+import RiderSetup from '../components/RiderSetup';
 import { ThemeProvider } from '../components/theme-provider';
 import { ToastProvider } from '../components/ui/toast';
 import muiTheme from '../config/theme';
@@ -35,7 +37,7 @@ if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_SENTRY_DSN) {
 const RTL_LOCALES = ['ar'];
 
 function App({ Component, pageProps: { session, ...pageProps } }) {
-  const { locale } = useRouter();
+  const { locale, pathname } = useRouter();
 
   // _document.js sets lang/dir on the initial server render; this keeps them in
   // sync when the locale changes through client-side navigation.
@@ -54,7 +56,14 @@ function App({ Component, pageProps: { session, ...pageProps } }) {
               <CategoryProvider>
                 <ToastProvider>
                   <Layout>
-                    <Component {...pageProps} />
+                    <RiderSetup />
+                    {pathname.startsWith('/events') ? (
+                      <EventSavesProvider>
+                        <Component {...pageProps} />
+                      </EventSavesProvider>
+                    ) : (
+                      <Component {...pageProps} />
+                    )}
                   </Layout>
                 </ToastProvider>
               </CategoryProvider>
