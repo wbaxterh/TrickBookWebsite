@@ -9,7 +9,11 @@ import { signIn } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { trackSignupCompleted, trackSignupStarted } from '../lib/analytics';
+import {
+  getSignupAttribution,
+  storeSignupTouchForOAuth,
+  trackSignupStarted,
+} from '../lib/analytics';
 
 export default function Signup() {
   const router = useRouter();
@@ -24,6 +28,7 @@ export default function Signup() {
     setBusy(true);
     try {
       trackSignupStarted(provider);
+      storeSignupTouchForOAuth();
       await signIn(provider, { callbackUrl: '/spots' });
     } catch {
       setError('Could not open sign-in. Try again.');
@@ -43,7 +48,7 @@ export default function Signup() {
     try {
       await axios.post(
         `${process.env.NEXT_PUBLIC_API_BASE_URL || `${process.env.NEXT_PUBLIC_BASE_URL}/api`}/users`,
-        { name, email, password },
+        { name, email, password, signupAttribution: getSignupAttribution() },
       );
     } catch (err) {
       setError(
@@ -56,7 +61,6 @@ export default function Signup() {
     }
     setCreated(true);
     try {
-      trackSignupCompleted('email');
       const result = await signIn('credentials', { redirect: false, email, password });
       if (!result?.ok || result.error) throw new Error('Login failed');
       await router.replace('/spots');
