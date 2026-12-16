@@ -26,7 +26,8 @@ export default function CouchVideoPage({ initialVideo }) {
   const [userReaction, setUserReaction] = useState({ love: false, respect: false });
 
   const videoId = video?._id;
-  const options = video?.watchOptions || [];
+  const unavailable = video?.availabilityStatus === 'unavailable';
+  const options = unavailable ? [] : video?.watchOptions || [];
   const externalWatch =
     options.find((option) => option.access === 'free') ||
     options.find((option) => option.access !== 'parts_or_trailer') ||
@@ -47,7 +48,7 @@ export default function CouchVideoPage({ initialVideo }) {
 
   useEffect(() => {
     if (!videoId) return;
-    if (embedUrl) {
+    if (embedUrl || unavailable) {
       setStream(null);
     } else {
       getVideoStreamUrl(videoId)
@@ -55,7 +56,7 @@ export default function CouchVideoPage({ initialVideo }) {
         .catch(() => setStream(null));
     }
     if (token) getVideoReaction(videoId, token).then(setUserReaction);
-  }, [embedUrl, token, videoId]);
+  }, [embedUrl, token, unavailable, videoId]);
 
   const handleReaction = async (type) => {
     if (!token) {
@@ -89,17 +90,21 @@ export default function CouchVideoPage({ initialVideo }) {
       ? { '@type': 'Organization', name: video.producedBy }
       : undefined,
     url: canonical,
-    sameAs: [
-      ...new Set(
-        [...(video.sourceRecords || []), ...options]
-          .map((source) => source.url)
-          .filter(
-            (url) =>
-              url &&
-              !options.some((option) => option.access === 'parts_or_trailer' && option.url === url),
+    sameAs: unavailable
+      ? undefined
+      : [
+          ...new Set(
+            [...(video.sourceRecords || []), ...options]
+              .map((source) => source.url)
+              .filter(
+                (url) =>
+                  url &&
+                  !options.some(
+                    (option) => option.access === 'parts_or_trailer' && option.url === url,
+                  ),
+              ),
           ),
-      ),
-    ],
+        ],
   };
 
   const videoSchema =
@@ -158,7 +163,20 @@ export default function CouchVideoPage({ initialVideo }) {
           <article className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
             <div>
               <div className="aspect-video overflow-hidden rounded-xl bg-black shadow-2xl">
-                {embedUrl ? (
+                {unavailable ? (
+                  <div className="relative flex h-full items-center justify-center">
+                    {poster && (
+                      <img
+                        src={poster}
+                        alt=""
+                        className="absolute h-full w-full object-cover opacity-40"
+                      />
+                    )}
+                    <p className="relative rounded bg-black/80 px-4 py-2 text-center text-white">
+                      Playback currently unavailable
+                    </p>
+                  </div>
+                ) : embedUrl ? (
                   <iframe
                     src={embedUrl}
                     title={

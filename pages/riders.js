@@ -8,7 +8,7 @@ import { Card, CardContent } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 import { getEditorialRiders, getRiders } from '../lib/apiRiders';
 
-const SPORTS = ['', 'Skateboarding', 'BMX', 'Snowboarding', 'Surfing', 'Wakeboarding'];
+const SPORTS = ['', 'Skateboarding', 'BMX', 'Scooter', 'Snowboarding', 'Surfing', 'Wakeboarding'];
 const PAGE_SIZE = 24;
 
 function Pager({ page, pages, onPrev, onNext }) {
@@ -50,9 +50,10 @@ export default function Riders() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    let stale = false;
+    setLoading(true);
+    setError('');
     const timer = setTimeout(async () => {
-      setLoading(true);
-      setError('');
       try {
         // The pro section is additive — if it fails, the community directory
         // still renders.
@@ -60,6 +61,7 @@ export default function Riders() {
           getRiders({ q: query, sport, page: memberPage, limit: PAGE_SIZE }),
           getEditorialRiders({ q: query, sport, page: proPage, limit: PAGE_SIZE }),
         ]);
+        if (stale) return;
         if (memberResult.status === 'rejected') throw memberResult.reason;
         const data = memberResult.value;
         setRiders(data.items || []);
@@ -77,10 +79,13 @@ export default function Riders() {
       } catch (_error) {
         setError('The rider directory could not be loaded. Try again in a moment.');
       } finally {
-        setLoading(false);
+        if (!stale) setLoading(false);
       }
     }, 250);
-    return () => clearTimeout(timer);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
   }, [query, sport, memberPage, proPage]);
 
   // Any change to the search or sport filter restarts both directories at
