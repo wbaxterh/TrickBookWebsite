@@ -1,0 +1,129 @@
+{
+  "batchId": "street-careers-20261217",
+  "riders": [
+    {
+      "slug": "yuto-horigome-skateboarding",
+      "name": "Yuto Horigome",
+      "sport": "skateboarding",
+      "xgames": "yuto-horigome",
+      "sources": {
+        "world": {
+          "publisher": "World Skate",
+          "title": "First Ever Olympic Street Finalist Contest Recap",
+          "url": "https://www.worldskate.org/skateboarding/news-skateboarding/3362-first-ever-olympic-street-finalist-contest-recap.html",
+          "claimTags": ["Tokyo gold", "Rome world title"]
+        },
+        "paris": {
+          "publisher": "NBC Olympics",
+          "title": "Japan's Horigome defends skateboard street gold",
+          "url": "https://www.nbcolympics.com/news/japans-horigome-defends-skateboard-street-gold-usas-huston-jagger-win-silver-bronze",
+          "claimTags": ["Paris gold", "nollie 270 noseblunt slide"]
+        }
+      },
+      "events": [
+        {
+          "contest": "Paris Olympics: Men's Street",
+          "year": 2024,
+          "placementNumber": 1,
+          "source": "paris"
+        },
+        {
+          "contest": "Tokyo 2020 Olympics: Men's Street",
+          "year": 2021,
+          "placementNumber": 1,
+          "source": "world"
+        },
+        {
+          "contest": "Rome World Championships: Men's Street",
+          "year": 2021,
+          "placementNumber": 1,
+          "source": "world"
+        }
+      ],
+      "highlights": [
+        {
+          "event": "Paris Olympics: Men's Street",
+          "medal": true,
+          "year": 2024,
+          "detail": "Horigome defended his Olympic title with a nollie 270 noseblunt slide worth 97.08 on his last try."
+        },
+        {
+          "event": "Tokyo 2020 Olympics: Men's Street",
+          "medal": true,
+          "year": 2021,
+          "detail": "He won the first Olympic men's street final in Tokyo, a month after winning the world title in Rome."
+        },
+        { "event": "Rome World Championships: Men's Street", "year": 2021, "medal": true },
+        { "event": "X Games Salt Lake City: Men's Skateboard Street", "year": 2025 },
+        { "event": "X Games California: Men's Skateboard Street Best Trick", "year": 2023 }
+      ]
+    },
+    {
+      "slug": "chloe-covell-skateboarding",
+      "name": "Chloe Covell",
+      "sport": "skateboarding",
+      "xgames": "chloe-covell",
+      "sources": {
+        "aoc": {
+          "publisher": "Australian Olympic Committee",
+          "title": "Chloe Covell: Olympic history and career",
+          "url": "https://www.olympics.com.au/olympians/chloe-covell/",
+          "claimTags": ["Paris final", "Street League wins", "Sharjah silver", "Sydney round rail"]
+        },
+        "paraguay": {
+          "publisher": "Australian Olympic Committee",
+          "title": "Chloe Covell wins silver at World Skate Games",
+          "url": "https://www.olympics.com.au/news/chloe-covell-wins-silver-at-world-skate-games/",
+          "claimTags": ["World Skate Games silver"]
+        }
+      },
+      "events": [
+        {
+          "contest": "World Skate Games Paraguay: Women's Street",
+          "year": 2026,
+          "placementNumber": 2,
+          "source": "paraguay"
+        },
+        {
+          "contest": "Paris Olympics: Women's Street",
+          "year": 2024,
+          "placementNumber": 8,
+          "source": "aoc"
+        },
+        {
+          "contest": "Street League Sydney: Women's Street",
+          "year": 2023,
+          "placementNumber": 1,
+          "source": "aoc"
+        },
+        {
+          "contest": "Street League Tokyo: Women's Street",
+          "year": 2023,
+          "placementNumber": 1,
+          "source": "aoc"
+        },
+        {
+          "contest": "Sharjah World Championships: Women's Street",
+          "year": 2023,
+          "placementNumber": 2,
+          "source": "aoc"
+        }
+      ],
+      "highlights": [
+        {
+          "event": "Street League Sydney: Women's Street",
+          "year": 2023,
+          "detail": "After winning in Tokyo, Covell won at home in Sydney with a 9.0 for a 50-50 kickflip on the round rail."
+        },
+        {
+          "event": "X Games: Women's Skateboard Street",
+          "year": 2022,
+          "detail": "Her silver-medal run included a switch kickflip down eight stairs."
+        },
+        { "event": "World Skate Games Paraguay: Women's Street", "year": 2026, "medal": true },
+        { "event": "X Games Salt Lake City: Women's Skateboard Street", "year": 2025 },
+        { "event": "Street League Tokyo: Women's Street", "year": 2023 }
+      ]
+    }
+  ]
+}
