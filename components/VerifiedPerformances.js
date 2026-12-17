@@ -9,7 +9,7 @@ const api = (process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.thetrickbook.c
 
 export default function VerifiedPerformances({ kind, id }) {
   const [result, setResult] = useState(null);
-  const url = `${api}/performances/${kind}/${id}`;
+  const url = `${api}/performances/${kind}/${id}?include=landings`;
   useEffect(() => {
     if (!id) return;
     const controller = new AbortController();
@@ -29,9 +29,21 @@ export default function VerifiedPerformances({ kind, id }) {
     >
       <h2 className="text-xl font-bold">Verified performances</h2>
       {result.items.map(
-        ({ id: key, trick, rider, film, spot, sourceUrl, startSeconds, videoId }) => {
+        ({
+          id: key,
+          trick,
+          landing,
+          performedOn,
+          sport,
+          rider,
+          film,
+          spot,
+          sourceUrl,
+          startSeconds,
+          videoId,
+        }) => {
           const time = `${Math.floor(startSeconds / 60)}:${String(startSeconds % 60).padStart(2, '0')}`;
-          const sport = trick.category.toLowerCase().replace(/\s+/g, '-');
+          const category = trick?.category.toLowerCase().replace(/\s+/g, '-');
           const filmPath = `/media/couch/${encodeURIComponent(film.slug)}`;
           const link = (type, path, label) =>
             kind === type ? (
@@ -45,10 +57,16 @@ export default function VerifiedPerformances({ kind, id }) {
             <div key={key} className="mt-4">
               <p className="font-semibold">
                 {link('rider', `/riders/${encodeURIComponent(rider.slug)}`, rider.name)} ·{' '}
-                {link(
-                  'trick',
-                  `/trickipedia/${sport}/${encodeURIComponent(trick.url)}`,
-                  trick.name,
+                {trick ? (
+                  link(
+                    'trick',
+                    `/trickipedia/${category}/${encodeURIComponent(trick.url)}`,
+                    trick.name,
+                  )
+                ) : (
+                  <span className="capitalize">
+                    {sport} {landing}
+                  </span>
                 )}
               </p>
               <p className="my-2">
@@ -56,6 +74,14 @@ export default function VerifiedPerformances({ kind, id }) {
                 {spot.city && `, ${spot.city}`}
               </p>
               <p>In {link('film', filmPath, film.title)}</p>
+              {performedOn && (
+                <time dateTime={performedOn} className="text-sm">
+                  {new Date(performedOn).toLocaleDateString('en-US', {
+                    dateStyle: 'long',
+                    timeZone: 'UTC',
+                  })}
+                </time>
+              )}
               <div className="mt-4 flex flex-wrap items-center gap-4">
                 <a
                   className="rounded-lg bg-yellow-400 px-4 py-3 font-bold text-black"
