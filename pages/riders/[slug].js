@@ -1,6 +1,7 @@
 import { ArrowLeft, Award, Film, Flame, Globe, MapPin } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
+import ContestHistory, { ResultSource } from '../../components/ContestHistory';
 import { Card, CardContent } from '../../components/ui/card';
 import VerifiedPerformances from '../../components/VerifiedPerformances';
 
@@ -84,11 +85,26 @@ export default function EditorialRiderProfile({ rider }) {
           )}
         </div>
 
-        <VerifiedPerformances kind="rider" id={rider._id} />
+        {rider.notableResults?.some((row) => typeof row.detail === 'string' && row.detail) && (
+          <section aria-label="Career highlights" className="mb-6 max-w-3xl space-y-3">
+            <h2 className="text-xl font-bold">Career highlights</h2>
+            {rider.notableResults
+              .filter((row) => typeof row.detail === 'string' && row.detail)
+              .slice(0, 3)
+              .map((row) => (
+                <p key={`${row.event}-${row.year}`}>
+                  <strong>{row.year} · </strong>
+                  {row.detail}
+                  <ResultSource result={row} />
+                </p>
+              ))}
+          </section>
+        )}
         {rider.biography && (
           <p className="mb-8 max-w-3xl text-lg leading-relaxed">{rider.biography}</p>
         )}
 
+        <VerifiedPerformances kind="rider" id={rider._id} />
         <div className="mb-8 grid gap-4 md:grid-cols-2">
           {rider.sponsors?.length > 0 && (
             <Card>
@@ -120,9 +136,10 @@ export default function EditorialRiderProfile({ rider }) {
                       key={`${result.event}-${result.year}`}
                       className="flex justify-between gap-3"
                     >
-                      <span>
+                      <span className="min-w-0">
                         {result.event}
                         {result.year ? ` (${result.year})` : ''}
+                        <ResultSource result={result} />
                       </span>
                       <span className="shrink-0 font-medium text-yellow-600">
                         {result.placement}
@@ -223,6 +240,7 @@ export default function EditorialRiderProfile({ rider }) {
           )}
         </div>
 
+        <ContestHistory entries={rider.contestHistory} />
         {rider.sourceEvidence?.length > 0 && (
           <p className="text-xs text-muted-foreground">
             Editorial profile compiled from{' '}
