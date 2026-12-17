@@ -35,6 +35,7 @@ import {
 } from '../../../components/ui/dialog';
 import { Input } from '../../../components/ui/input';
 import { Separator } from '../../../components/ui/separator';
+import VerifiedPerformances from '../../../components/VerifiedPerformances';
 import { getSpotData } from '../../../lib/apiSpots';
 
 // US State names mapping
@@ -553,6 +554,7 @@ export default function SpotDetail() {
             </div>
           )}
 
+          <VerifiedPerformances kind="spot" id={spot._id} />
           {/* Trick History Section */}
           <div className="mt-8">
             <Card>
