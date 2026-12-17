@@ -2,6 +2,7 @@ import { ArrowLeft, Award, Film, Flame, Globe, MapPin } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { Card, CardContent } from '../../components/ui/card';
+import VerifiedPerformances from '../../components/VerifiedPerformances';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.thetrickbook.com/api';
 
@@ -83,6 +84,7 @@ export default function EditorialRiderProfile({ rider }) {
           )}
         </div>
 
+        <VerifiedPerformances kind="rider" id={rider._id} />
         {rider.biography && (
           <p className="mb-8 max-w-3xl text-lg leading-relaxed">{rider.biography}</p>
         )}
