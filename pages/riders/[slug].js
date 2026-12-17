@@ -138,7 +138,9 @@ export default function EditorialRiderProfile({ rider }) {
                     >
                       <span className="min-w-0">
                         {result.event}
-                        {result.year ? ` (${result.year})` : ''}
+                        {result.year && !String(result.event).includes(String(result.year))
+                          ? ` (${result.year})`
+                          : ''}
                         <ResultSource result={result} />
                       </span>
                       <span className="shrink-0 font-medium text-yellow-600">

@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { chromium } = require('@playwright/test');
+const { compareEvent } = require('./careers/event-match.cjs');
 const api = 'https://api.thetrickbook.com/api/riders/editorial';
 const fields = [
   'contestHistory',
@@ -106,6 +107,7 @@ function parseXGames({ name, title, rows }, profile, sourceUrl) {
       !discipline ||
       !sports[profile.primarySport]?.test(discipline) ||
       !+match[1] ||
+      Number(match[1]) >= 99 ||
       +match[3] > new Date().getUTCFullYear()
     ) {
       held.push(row);
@@ -199,7 +201,16 @@ async function research(plan) {
         });
         if (!sources.includes(evidence)) sources.push(evidence);
       }
-      const contestHistory = reconcile(profile, results);
+      const matched = [];
+      const contestHistory = reconcile(
+        profile,
+        results.filter((row) => {
+          const match = compareEvent(profile, row);
+          if (!match) return true;
+          matched.push(match);
+          return false;
+        }),
+      );
       const notableResults = [];
       for (const highlight of spec.highlights || []) {
         const row = results.find((r) => r.contest === highlight.event && r.year === highlight.year);
@@ -229,6 +240,7 @@ async function research(plan) {
       report.review.push({
         slug,
         held,
+        matched,
         sourceRows: results.length,
         existing: profile.contestHistory.length,
         identity: profile._id,
@@ -250,12 +262,53 @@ async function research(plan) {
   }
   return report;
 }
+async function dotReview() {
+  const { total, noResults, linkedXGames, riders } = await audit();
+  const queue = [],
+    failures = [];
+  const counts = { candidates: 0, held: 0, duplicate: 0, possibleMatch: 0, conflict: 0 };
+  for (const spec of riders.filter((r) => r.xgames)) {
+    const { name, slug, sport, xgames } = spec;
+    try {
+      const report = await research({ batchId: `review-${slug}`, riders: [spec] });
+      const { held, matched } = report.review[0];
+      const candidates = report.riders[0].contestHistory;
+      counts.candidates += candidates.length;
+      counts.held += held.length;
+      for (const match of matched) counts[match.status]++;
+      queue.push({
+        name,
+        slug,
+        sport,
+        sourceUrl: `https://www.xgames.com/athletes/${xgames}/`,
+        candidates,
+        held,
+        matched,
+      });
+    } catch (error) {
+      failures.push({ slug, error: error.message });
+    }
+  }
+  if (failures.length || !linkedXGames) process.exitCode = 1;
+  return {
+    checkedAt: new Date().toISOString(),
+    status: failures.length || !linkedXGames ? 'incomplete' : 'unreviewed',
+    total,
+    noResults,
+    linkedXGames,
+    counts,
+    failures,
+    riders: queue,
+  };
+}
 module.exports = { parseXGames, reconcile, sourcePlan };
 if (require.main === module) {
   const arg = process.argv[2];
-  (arg === '--audit'
-    ? audit()
-    : research(JSON.parse(fs.readFileSync(arg, 'utf8').replace(/^\uFEFF/, '')))
+  (arg === '--dot'
+    ? dotReview()
+    : arg === '--audit'
+      ? audit()
+      : research(JSON.parse(fs.readFileSync(arg, 'utf8').replace(/^\uFEFF/, '')))
   )
     .then((data) => console.log(JSON.stringify(data, null, 2)))
     .catch((error) => {

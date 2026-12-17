@@ -1,8 +1,55 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { compareEvent } = require('./event-match.cjs');
 const { parseXGames, reconcile, sourcePlan } = require('../rider-careers.cjs');
 const profile = { canonicalName: 'Sample Rider', primarySport: 'skateboarding' };
 const source = 'https://www.xgames.com/athletes/sample-rider/';
+test('sponsor and year variants match, but a different rank requires review', () => {
+  const rider = {
+    primarySport: 'snowboarding',
+    contestHistory: [
+      {
+        contest: "X Games Aspen 2024 Women's Snowboard Knuckle Huck",
+        year: 2024,
+        placementNumber: 6,
+      },
+    ],
+  };
+  const row = {
+    contest: "X Games Aspen: Thayers Women's Snowboard Knuckle Huck",
+    year: 2024,
+    placementNumber: 6,
+  };
+  assert.equal(compareEvent(rider, row).status, 'duplicate');
+  assert.equal(compareEvent(rider, { ...row, placementNumber: 2 }).status, 'conflict');
+});
+test('hold partial matches and keep qualifiers, stops, divisions and best trick separate', () => {
+  const row = {
+    contest: "X Games Austin: Men's Skateboard Street",
+    year: 2014,
+    placementNumber: 3,
+  };
+  const check = (contest) =>
+    compareEvent(
+      { ...profile, contestHistory: [{ contest, year: 2014, placementNumber: 3 }] },
+      row,
+    );
+  assert.equal(check('X Games Austin Street Finals').status, 'possibleMatch');
+  for (const label of [
+    'Austin Mens Street Qualifiers',
+    'Austin Mens Street Best Trick',
+    'Austin Womens Street',
+    'Oslo Mens Street',
+  ])
+    assert.equal(check(`X Games ${label}`), null);
+  assert.equal(
+    compareEvent(
+      { ...profile, notableResults: [{ event: row.contest, year: 2014, placement: 'Bronze' }] },
+      row,
+    ).status,
+    'possibleMatch',
+  );
+});
 test('separates summer skating from Winter X Games for a two-sport athlete', () => {
   const { results, held } = parseXGames(
     {
@@ -43,13 +90,14 @@ const page = {
     ['1st X Games California 2023', 'BMX Street'],
     ['1st X Games California 2023', 'Street'],
     ['DNS X Games California 2023', 'Skateboard Street'],
+    ['99th X Games Aspen 2019', 'Skateboard Street'],
   ],
 };
 test('wrong rider, ambiguous sports and non-results never become placements', () => {
   assert.throws(() => parseXGames({ ...page, name: 'Different Rider' }, profile, source));
   assert.throws(() => parseXGames({ ...page, rows: [] }, profile, source));
   const { held, results } = parseXGames(page, profile, source);
-  assert.equal(held.length, 3);
+  assert.equal(held.length, 4);
   assert.equal(results.length, 2);
 });
 test('two events at one stop survive, replay is empty and conflicting ranks stop review', () => {

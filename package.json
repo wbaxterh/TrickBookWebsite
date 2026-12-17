@@ -12,6 +12,7 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "test:blog-smoke": "playwright test tests/blog-smoke.spec.js",
+    "riders:review": "node scripts/rider-careers.cjs --dot",
     "validate": "biome check . && npm test && npm run build",
     "prepare": "husky",
     "test": "jest --ci"
