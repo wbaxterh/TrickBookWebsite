@@ -1,0 +1,62 @@
+{
+  "batchId": "aspen-highlights-20261217",
+  "riders": [
+    {
+      "name": "Iris Pham",
+      "slug": "iris-pham-snowboarding",
+      "sport": "snowboarding",
+      "sources": {
+        "aspen": {
+          "publisher": "X Games",
+          "title": "Aspen 2025: Women's Snowboard Street Style",
+          "url": "https://www.xgames.com/events/aspen-2025/",
+          "claimTags": ["Street Style gold"]
+        }
+      },
+      "events": [
+        {
+          "contest": "X Games Aspen 2025 Women's Snowboard Street Style",
+          "year": 2025,
+          "placementNumber": 1,
+          "source": "aspen"
+        }
+      ],
+      "highlights": [
+        {
+          "event": "X Games Aspen 2025 Women's Snowboard Street Style",
+          "year": 2025,
+          "detail": "Pham won gold in women's Snowboard Street Style at X Games Aspen."
+        }
+      ]
+    },
+    {
+      "name": "Shaun White",
+      "slug": "shaun-white-snowboarding",
+      "sport": "snowboarding",
+      "sources": {
+        "aspen": {
+          "publisher": "U.S. Ski & Snowboard",
+          "title": "White Nails Perfect Gold Superpipe Run",
+          "url": "https://www.usskiandsnowboard.org/news/white-nails-perfect-gold-superpipe-run",
+          "claimTags": ["SuperPipe gold", "perfect score"]
+        }
+      },
+      "events": [
+        {
+          "contest": "Winter X Games Aspen 2012 Men's Snowboard SuperPipe",
+          "year": 2012,
+          "placementNumber": 1,
+          "source": "aspen"
+        }
+      ],
+      "highlights": [
+        {
+          "event": "Winter X Games Aspen 2012 Men's Snowboard SuperPipe",
+          "year": 2012,
+          "medal": true,
+          "detail": "White had already secured his fifth straight Winter X Games SuperPipe gold when he scored a perfect 100 on his victory lap."
+        }
+      ]
+    }
+  ]
+}

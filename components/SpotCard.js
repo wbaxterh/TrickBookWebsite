@@ -2,6 +2,7 @@ import { MapPin } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { spotDetailHref } from '../lib/eventSpot';
 import { Badge } from './ui/badge';
 import { Card, CardContent } from './ui/card';
 
@@ -21,7 +22,8 @@ export default function SpotCard({
   resortInfo,
 }) {
   const [imageError, setImageError] = useState(false);
-  const isResort = category === 'resort' ||
+  const isResort =
+    category === 'resort' ||
     (sportTypes && (sportTypes.includes('skiing') || sportTypes.includes('snowboarding')));
 
   // Parse tags if it's a string
@@ -34,13 +36,7 @@ export default function SpotCard({
       : tags
     : [];
 
-  // Generate URL-friendly slug from spot name
-  const spotSlug = name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-
-  const spotUrl = `/spots/${state?.toLowerCase() || 'unknown'}/${spotSlug}?id=${id}`;
+  const spotUrl = spotDetailHref({ _id: id, name, state });
 
   // Get status badge styling
   const getStatusBadge = () => {
@@ -101,7 +97,11 @@ export default function SpotCard({
             <h3 className="font-semibold text-foreground group-hover:text-yellow-500 transition-colors line-clamp-1">
               {name}
             </h3>
-            {isResort && <span className="text-sm flex-shrink-0" title="Resort">⛷️</span>}
+            {isResort && (
+              <span className="text-sm flex-shrink-0" title="Resort">
+                ⛷️
+              </span>
+            )}
           </div>
 
           {/* Location */}
@@ -142,22 +142,34 @@ export default function SpotCard({
             <div className="flex gap-3 mt-2 text-xs text-muted-foreground">
               {resortInfo.ratings.groomers != null && (
                 <span className="flex items-center gap-1">
-                  🟢 {[...Array(5)].map((_, i) => (
-                    <span key={i} className={`inline-block w-1.5 h-1.5 rounded-full ${i < resortInfo.ratings.groomers ? 'bg-yellow-500' : 'bg-gray-600'}`} />
+                  🟢{' '}
+                  {[...Array(5)].map((_, i) => (
+                    <span
+                      key={i}
+                      className={`inline-block w-1.5 h-1.5 rounded-full ${i < resortInfo.ratings.groomers ? 'bg-yellow-500' : 'bg-gray-600'}`}
+                    />
                   ))}
                 </span>
               )}
               {resortInfo.ratings.park != null && (
                 <span className="flex items-center gap-1">
-                  🏗️ {[...Array(5)].map((_, i) => (
-                    <span key={i} className={`inline-block w-1.5 h-1.5 rounded-full ${i < resortInfo.ratings.park ? 'bg-yellow-500' : 'bg-gray-600'}`} />
+                  🏗️{' '}
+                  {[...Array(5)].map((_, i) => (
+                    <span
+                      key={i}
+                      className={`inline-block w-1.5 h-1.5 rounded-full ${i < resortInfo.ratings.park ? 'bg-yellow-500' : 'bg-gray-600'}`}
+                    />
                   ))}
                 </span>
               )}
               {resortInfo.ratings.backcountry != null && (
                 <span className="flex items-center gap-1">
-                  🌲 {[...Array(5)].map((_, i) => (
-                    <span key={i} className={`inline-block w-1.5 h-1.5 rounded-full ${i < resortInfo.ratings.backcountry ? 'bg-yellow-500' : 'bg-gray-600'}`} />
+                  🌲{' '}
+                  {[...Array(5)].map((_, i) => (
+                    <span
+                      key={i}
+                      className={`inline-block w-1.5 h-1.5 rounded-full ${i < resortInfo.ratings.backcountry ? 'bg-yellow-500' : 'bg-gray-600'}`}
+                    />
                   ))}
                 </span>
               )}

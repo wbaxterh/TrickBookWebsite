@@ -27,6 +27,7 @@ export default function CouchVideoPage({ initialVideo }) {
   const [userReaction, setUserReaction] = useState({ love: false, respect: false });
 
   const videoId = video?._id;
+  const isEdit = video?.type === 'edit';
   const unavailable = video?.availabilityStatus === 'unavailable';
   const options = unavailable ? [] : video?.watchOptions || [];
   const externalWatch =
@@ -116,7 +117,11 @@ export default function CouchVideoPage({ initialVideo }) {
           name: video.title,
           description: video.description,
           thumbnailUrl: poster ? [poster] : undefined,
-          uploadDate: video.releaseYear ? `${video.releaseYear}-01-01` : undefined,
+          uploadDate: isEdit
+            ? externalWatch.publishedAt
+            : video.releaseYear
+              ? `${video.releaseYear}-01-01`
+              : undefined,
           embedUrl: externalWatch.embedUrl,
           url: externalWatch.url,
         }
@@ -125,7 +130,7 @@ export default function CouchVideoPage({ initialVideo }) {
   return (
     <>
       <Head>
-        <title>{video.seo?.title || video.title} | The Couch | TrickBook</title>
+        <title>{`${video.seo?.title || video.title} | The Couch | TrickBook`}</title>
         <meta
           name="description"
           content={
@@ -134,16 +139,18 @@ export default function CouchVideoPage({ initialVideo }) {
         />
         <meta name="robots" content="index, follow, max-image-preview:large" />
         <link rel="canonical" href={canonical} />
-        <meta property="og:type" content="video.movie" />
+        <meta property="og:type" content={isEdit ? 'video.other' : 'video.movie'} />
         <meta property="og:title" content={video.title} />
         <meta property="og:description" content={video.description?.slice(0, 200)} />
         <meta property="og:url" content={canonical} />
         {poster && <meta property="og:image" content={poster} />}
         <meta name="twitter:card" content="summary_large_image" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: safeJsonLd(movieSchema) }}
-        />
+        {!isEdit && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: safeJsonLd(movieSchema) }}
+          />
+        )}
         {videoSchema && (
           <script
             type="application/ld+json"
@@ -277,7 +284,9 @@ export default function CouchVideoPage({ initialVideo }) {
                 >
                   <Play className="h-5 w-5 fill-current" />
                   {externalWatch.access === 'free'
-                    ? 'Watch the full film'
+                    ? isEdit
+                      ? 'Watch the edit'
+                      : 'Watch the full film'
                     : externalWatch.label || 'View watch option'}
                   <ExternalLink className="h-4 w-4" />
                 </a>
@@ -334,7 +343,7 @@ export default function CouchVideoPage({ initialVideo }) {
               {video.locations?.length > 0 && (
                 <div>
                   <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                    Film locations
+                    {isEdit ? 'Edit locations' : 'Film locations'}
                   </h2>
                   <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                     {video.locations.map((location) => (
@@ -347,8 +356,8 @@ export default function CouchVideoPage({ initialVideo }) {
               )}
               {video.rights?.hostingStatus === 'external_only' && (
                 <p className="border-t border-border pt-5 text-xs leading-5 text-muted-foreground">
-                  The Couch catalogs this film and links to its authorized viewing source. TrickBook
-                  does not rehost this film.
+                  The Couch links to the authorized source for this {isEdit ? 'edit' : 'film'}.
+                  TrickBook does not host the video.
                 </p>
               )}
             </aside>
