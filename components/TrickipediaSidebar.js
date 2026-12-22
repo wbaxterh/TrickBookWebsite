@@ -1,4 +1,5 @@
-import { BookOpen, List, Menu, Users, X } from 'lucide-react';
+import { BookOpen, List, Menu, Sparkles, Users, X } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { getCategories } from '../lib/api';
 import { Button } from './ui/button';
@@ -96,6 +97,13 @@ export default function TrickipediaSidebar({
             </TabsTrigger>
           </TabsList>
         </Tabs>
+        <Link
+          href="/coach"
+          className="mt-2 flex items-center gap-2 rounded-md border border-yellow-500/50 px-3 py-2 text-sm font-medium hover:bg-yellow-500/10"
+        >
+          <Sparkles className="h-4 w-4 text-yellow-500" />
+          Kaori Coach
+        </Link>
       </div>
 
       {/* Info Section */}
