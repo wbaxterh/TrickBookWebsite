@@ -28,6 +28,12 @@ export default function Trickipedia() {
         <section className={`my-5 p-5 ${styles.missionStatement}`}>
           <Typography variant="h2">Trickipedia</Typography>
           <Typography variant="h5">Choose a category / sport</Typography>
+          <Link
+            href="/coach"
+            className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-yellow-400 px-4 font-bold text-black hover:bg-yellow-300"
+          >
+            Plan a session with Kaori Coach
+          </Link>
         </section>
         <section className={`m-5 ${styles.aboutUs}`}>
           {[
