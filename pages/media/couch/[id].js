@@ -197,6 +197,7 @@ export default function CouchVideoPage({ initialVideo }) {
                 ) : stream?.hlsUrl || stream?.mp4Url || stream?.streamUrl ? (
                   <VideoPlayer
                     src={stream.hlsUrl || stream.mp4Url || stream.streamUrl}
+                    fallbackSrc={stream.mp4Url}
                     poster={poster}
                     aspectRatio="16:9"
                   />

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 export default function VideoPlayer({
   src,
+  fallbackSrc,
   poster,
   autoPlay = false,
   loop = false,
@@ -46,11 +47,29 @@ export default function VideoPlayer({
     releasingRef.current = false;
     let disposed = false;
     let hls = null;
+    let switched = false;
+    const isHlsSource = /\.m3u8$/i.test(src.split(/[?#]/)[0]);
+    const mp4 = isHlsSource
+      ? fallbackSrc || src.replace(/^([^?#]*)\/playlist\.m3u8(?=[?#]|$)/, '$1/play_360p.mp4')
+      : null;
+
+    const loadFallback = () => {
+      if (disposed || switched || !mp4 || mp4 === src) return;
+      switched = true;
+      video.removeEventListener('error', loadFallback);
+      const resume = !video.paused || (autoPlay && !video.played.length);
+      if (video.currentTime > 0) initialTimeRef.current = video.currentTime;
+      hls?.destroy();
+      hls = null;
+      hlsRef.current = null;
+      setQualities([]);
+      setShowQualityMenu(false);
+      setQuality('auto');
+      video.src = mp4;
+      if (resume) video.play().catch(() => {});
+    };
 
     const initHls = async () => {
-      // Check if it's an HLS stream
-      const isHlsSource = src.includes('.m3u8');
-
       const setNativeSource = () => {
         video.src = src;
         if (autoPlay) video.play().catch(() => {});
@@ -62,8 +81,10 @@ export default function VideoPlayer({
       const Hls = (await import('hls.js')).default;
       // The feed card may have left view while the dynamic import was pending.
       if (disposed) return;
+      video.addEventListener('error', loadFallback);
       if (!Hls.isSupported()) {
         if (video.canPlayType('application/vnd.apple.mpegurl')) setNativeSource();
+        else loadFallback();
         return;
       }
       hls = new Hls({
@@ -72,9 +93,6 @@ export default function VideoPlayer({
         backBufferLength: 90,
       });
       hlsRef.current = hls;
-
-      hlsRef.current.loadSource(src);
-      hlsRef.current.attachMedia(video);
 
       hlsRef.current.on(Hls.Events.MANIFEST_PARSED, (_event, data) => {
         const availableQualities = data.levels.map((level, i) => ({
@@ -91,15 +109,18 @@ export default function VideoPlayer({
       });
 
       hlsRef.current.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal) {
-        }
+        // Let hls.js handle recoverable errors and its own network retries.
+        if (data.fatal) loadFallback();
       });
+      hls.loadSource(src);
+      if (!switched) hls.attachMedia(video);
     };
 
-    initHls().catch(() => {});
+    initHls().catch(loadFallback);
 
     return () => {
       disposed = true;
+      video.removeEventListener('error', loadFallback);
       releasingRef.current = true;
       if (video.readyState > 0) timeUpdateRef.current?.(video.currentTime, video.duration);
       video.pause();
@@ -109,7 +130,7 @@ export default function VideoPlayer({
       video.removeAttribute('src');
       video.load();
     };
-  }, [src, autoPlay]);
+  }, [src, fallbackSrc, autoPlay]);
 
   const handleQualityChange = (levelIndex) => {
     if (hlsRef.current) {
