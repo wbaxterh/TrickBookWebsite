@@ -136,7 +136,8 @@ export default function Signup() {
                 />
                 <button
                   type="button"
-                  className="absolute right-0 inset-y-0 w-11 grid place-items-center"
+                  className="absolute right-0 inset-y-0 w-11 grid place-items-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-500"
+                  aria-pressed={visible}
                   aria-label={visible ? 'Hide password' : 'Show password'}
                   onClick={() => setVisible(!visible)}
                 >

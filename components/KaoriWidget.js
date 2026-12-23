@@ -21,6 +21,7 @@ import {
   restoreKaoriFocus,
 } from '../lib/kaoriUi';
 import { connectMessagesSocket } from '../lib/socket';
+import CoachStarter from './CoachStarter';
 import styles from './KaoriWidget.module.css';
 import MessageText from './MessageText';
 import UserAvatar from './UserAvatar';
@@ -134,6 +135,9 @@ export default function KaoriWidget() {
     const onOpenRequest = (event) => {
       if (hidden || open) return;
       externalTriggerRef.current = event.detail?.trigger || null;
+      const suggestion = event.detail?.draft;
+      if (typeof suggestion === 'string' && suggestion.trim())
+        setDraft((current) => current || suggestion.slice(0, 2000));
       setOpen(true);
       trackKaoriEvent('kaori_opened', { authenticated: loggedIn === true });
     };
@@ -433,6 +437,7 @@ export default function KaoriWidget() {
                   Sign in or create a free account to send your reply. Your draft stays ready.
                 </p>
               </div>
+              {!draft && <CoachStarter onDraft={setDraft} target="kaori-widget-guest-message" />}
               <form className={styles.composer} onSubmit={handleSend}>
                 <label className="sr-only" htmlFor="kaori-widget-guest-message">
                   Reply to Kaori
@@ -603,6 +608,13 @@ export default function KaoriWidget() {
                 )}
               </div>
 
+              {!draft && (
+                <CoachStarter
+                  onDraft={setDraft}
+                  target="kaori-widget-message"
+                  disabled={loading || sending || !conversationId || usage?.text?.remaining === 0}
+                />
+              )}
               <form className={styles.composer} onSubmit={handleSend}>
                 <label className="sr-only" htmlFor="kaori-widget-message">
                   Message Kaori

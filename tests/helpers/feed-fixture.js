@@ -48,7 +48,7 @@ export async function startFeedFixture() {
   };
 }
 
-export async function mockFeed(page, origin, { mp4 = false } = {}) {
+export async function mockFeed(page, origin, { mp4 = false, playlist = 'index.m3u8' } = {}) {
   const posts = Array.from({ length: 17 }, (_, index) => ({
     _id: `fixture-${index}`,
     user: { _id: 'fixture-rider', name: 'Fixture Rider' },
@@ -56,7 +56,7 @@ export async function mockFeed(page, origin, { mp4 = false } = {}) {
     caption: `Fixture clip ${index}`,
     mediaType: 'video',
     aspectRatio: '9:16',
-    videoUrl: `${origin}/feed/${index}/${mp4 ? 'clip.mp4' : 'index.m3u8'}`,
+    videoUrl: `${origin}/feed/${index}/${mp4 ? 'clip.mp4' : playlist}`,
     thumbnailUrl: `${origin}/feed/${index}/poster.svg`,
     stats: {},
   }));
