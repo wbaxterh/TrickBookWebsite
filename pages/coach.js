@@ -2,8 +2,10 @@ import { ArrowRight, CalendarDays, Download, Sparkles, Target } from 'lucide-rea
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { AuthContext } from '../auth/AuthContext';
 import CoachJournal from '../components/CoachJournal';
+import CoachMemory from '../components/CoachMemory';
 import CoachProgress from '../components/CoachProgress';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -289,6 +291,11 @@ function Plan({ plan, edit }) {
 }
 
 export default function Coach() {
+  const { userId, loggedIn } = useContext(AuthContext);
+  return <RiderPlanner key={loggedIn && userId ? userId : 'guest'} />;
+}
+
+function RiderPlanner() {
   const [plan, setPlan] = useState(null);
   const [hydrated, setHydrated] = useState(false);
   const [draft, setDraft] = useState({ sport: 'skateboarding' });
@@ -305,10 +312,12 @@ export default function Coach() {
     setSkillIds([nextSkill.current++]);
   }
 
-  function editPlan() {
-    setDraft(plan.input);
-    nextSkill.current = plan.input.skills.length;
-    setSkillIds(plan.input.skills.map((_, index) => index));
+  const [formVersion, setFormVersion] = useState(0);
+  function loadInputs(input) {
+    setDraft(input);
+    setFormVersion((v) => v + 1);
+    nextSkill.current = input.skills.length;
+    setSkillIds(input.skills.map((_, index) => index));
     showPlan(null);
   }
 
@@ -393,9 +402,11 @@ export default function Coach() {
             Turn your last session into a practice plan for the days you can ride, starting today.
           </p>
         </header>
-        {plan && <Plan plan={plan} edit={editPlan} />}
+        {plan && <Plan plan={plan} edit={() => loadInputs(plan.input)} />}
+        <CoachMemory plan={plan} load={loadInputs} />
         {!plan && (
           <form
+            key={formVersion}
             method="post"
             onSubmit={submit}
             onChange={() => setError('')}
