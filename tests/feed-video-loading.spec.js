@@ -17,6 +17,27 @@ test.afterAll(async () => {
   await fixture.close();
 });
 
+test('failed HLS playlist switches once to playable 360p without autoplay', async ({ page }) => {
+  await mockFeed(page, fixture.origin, { playlist: 'playlist.m3u8?token=fixture' });
+  await page.route('**/playlist.m3u8?**', (route) =>
+    route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' } }),
+  );
+  const mp4 = `${fixture.origin}/feed/0/play_360p.mp4?token=fixture`;
+  await page.route(mp4, (route) => route.continue({ url: `${fixture.origin}/clip.mp4` }));
+  await page.goto('/media?tab=feed');
+  const player = page.locator('[data-feed-video="fixture-0"]');
+  const video = player.locator('video');
+  await expect(video).toHaveAttribute('src', mp4);
+  await expect(video).toHaveJSProperty('paused', true);
+  await player.getByRole('button', { name: 'Play video', exact: true }).last().click();
+  await expect.poll(() => video.evaluate((node) => node.currentTime)).toBeGreaterThan(0);
+  await video.evaluate((node) => {
+    node.pause();
+    node.dispatchEvent(new Event('error'));
+  });
+  expect(await video.evaluate((node) => node.currentTime)).toBeGreaterThan(0);
+});
+
 test('unscrolled feed limits stream requests on a constrained network', async ({
   page,
   browserName,
