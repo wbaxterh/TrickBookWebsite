@@ -4,9 +4,54 @@ const key = 'trickbook:coach:journal:v1';
 const stored = (page) => page.evaluate((key) => localStorage.getItem(key), key);
 const journal = (page) => page.getByRole('region', { name: 'Ride journal' });
 
+test('account baseline is opt-in, loads on a new visit and can be forgotten', async ({
+  page,
+  baseURL,
+}) => {
+  const payload = Buffer.from(JSON.stringify({ userId: 'rider-fixture', name: 'Rider' })).toString(
+    'base64url',
+  );
+  await page
+    .context()
+    .addCookies([{ name: 'token', value: `e30.${payload}.fixture`, url: baseURL }]);
+  let saved = null;
+  await page.route('**/api/coach/memory', (route) => {
+    const req = route.request();
+    if (req.method() === 'PUT') {
+      const data = req.postDataJSON();
+      expect(Object.keys(data).sort()).toEqual([
+        'availability',
+        'goal',
+        'remember',
+        'skills',
+        'sport',
+      ]);
+      saved = { ...data, savedAt: '2026-12-23T12:00:00Z' };
+    }
+    if (req.method() === 'DELETE') saved = null;
+    return route.fulfill({ json: { baseline: saved } });
+  });
+  await preview(page);
+  expect(saved).toBeNull();
+  await page.getByText('Remember for chat and Live').click();
+  await expect(page.getByText('Saved for Kaori chat and Live.')).toBeVisible();
+  expect(await stored(page)).toBeNull();
+  await page.reload();
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.getByText('Use saved counts').click();
+  await expect(page.getByLabel('Skill 1 name')).toHaveValue('Ollie');
+  await page.getByText('Forget coaching baseline').click();
+  await expect(page.getByText('Coaching baseline deleted.')).toBeVisible();
+  expect(saved).toBeNull();
+});
+
 async function preview(page) {
   const requests = [];
-  await page.route('**/api/**', (route) => route.fulfill({ json: {} }));
+  await page.route('**/api/**', (route) =>
+    route.request().url().endsWith('/coach/memory')
+      ? route.fallback()
+      : route.fulfill({ json: {} }),
+  );
   await page.routeWebSocket(/api\.thetrickbook\.com/, (socket) => socket.close());
   await page.route('**/api/coach/preview', (route) => {
     requests.push(route.request().postDataJSON());

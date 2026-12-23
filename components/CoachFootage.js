@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { requestKaoriOpen } from '../lib/kaoriUi';
 
 const control = 'min-h-11 rounded-lg border border-border px-2 font-semibold hover:bg-muted';
 
@@ -23,6 +24,7 @@ function nextTry(landed, missed) {
 function Review({ plan, src }) {
   const video = useRef(null);
   const skills = plan.input?.skills ?? plan.skills;
+  const [skill, setSkill] = useState(skills.length === 1 ? skills[0].name : '');
   const [ready, setReady] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [failed, setFailed] = useState(false);
@@ -107,6 +109,43 @@ function Review({ plan, src }) {
           </>
         )}
       </output>
+      {landed + missed > 0 && (
+        <div className="space-y-2">
+          {skills.length > 1 && (
+            <label className="block">
+              Skill in this clip
+              <select
+                value={skill}
+                onChange={(e) => setSkill(e.target.value)}
+                className="block min-h-11 w-full rounded border bg-background"
+              >
+                <option value="">Choose one skill</option>
+                {skills.map((s) => (
+                  <option key={s.name}>{s.name}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <p>
+            Only count tries of one skill. Review the draft before sending. Kaori gets your reported
+            counts, never the clip.
+          </p>
+          <button
+            type="button"
+            disabled={!skill}
+            className={`${control} disabled:opacity-50`}
+            onClick={(e) => {
+              video.current.pause();
+              requestKaoriOpen(
+                e.currentTarget,
+                `Coach me on ${skill} in ${plan.input.sport}. I reviewed a clip myself and marked ${landed} landed out of ${landed + missed} clear tries, excluding ${marks.length - landed - missed} unclear. You haven't seen the clip. What should I check on my next try?`,
+              );
+            }}
+          >
+            Ask Kaori about these counts
+          </button>
+        </div>
+      )}
       <ol className="max-h-48 overflow-y-auto">
         {marks.map(({ time, result }) => (
           <li key={time} className="flex items-center justify-between border-t border-border">

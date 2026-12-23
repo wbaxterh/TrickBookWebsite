@@ -44,6 +44,7 @@ test('review a clip privately and correct a single try on mobile', async ({ page
   await button('Unclear').click();
   await expect(status).toContainText('0 landed · 0 missed · 1 unclear');
   await expect(status).toContainText('Film from farther back');
+  await expect(button('Ask Kaori about these counts')).toHaveCount(0);
   await seek(2.2);
   await button('Missed').click();
   await expect(panel.getByRole('listitem')).toHaveCount(1);
@@ -52,6 +53,11 @@ test('review a clip privately and correct a single try on mobile', async ({ page
   await button('Landed').click();
   await expect(status).toContainText('1 landed · 1 missed · 0 unclear');
   await expect(status).toContainText('Replay a make and a miss');
+  await button('Ask Kaori about these counts').click();
+  const draft = page.getByRole('textbox', { name: 'Reply to Kaori' });
+  await expect(draft).toHaveValue(/Ollie.*1 landed out of 2 clear tries/);
+  await expect(draft).not.toHaveValue(/blob:|clip\.mp4/);
+  await page.keyboard.press('Escape');
   await button('0:02.0 · Missed').click();
   await expect(video).toHaveJSProperty('currentTime', 2);
   await button('Delete mark at 0:02.0').click();
