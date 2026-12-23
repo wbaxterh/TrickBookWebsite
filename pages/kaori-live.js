@@ -3,6 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AuthContext } from '../auth/AuthContext';
+import CoachStarter from '../components/CoachStarter';
 import {
   getBotCompanions,
   getCompanionGreeting,
@@ -1510,15 +1511,25 @@ export default function KaoriLivePage() {
               <div ref={scrollRef} />
             </div>
 
+            {!input && !listening && (
+              <CoachStarter
+                onDraft={setInput}
+                target="live-kaori-message"
+                disabled={sending || !conversationId}
+              />
+            )}
             <form className={styles.inputBar} onSubmit={handleSend}>
               <button
                 type="button"
                 onClick={toggleVoiceInput}
+                aria-label={listening ? 'Stop listening' : 'Speak to Kaori'}
                 className={`${styles.iconBtn} ${listening ? styles.micLive : styles.micIdle}`}
               >
                 {listening ? <MicOff size={18} /> : <Mic size={18} />}
               </button>
               <textarea
+                id="live-kaori-message"
+                aria-label="Message Kaori Live"
                 className={styles.chatInput}
                 value={input}
                 onChange={(e) => {

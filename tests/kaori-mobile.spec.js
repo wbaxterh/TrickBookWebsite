@@ -13,7 +13,12 @@ test.beforeEach(async ({ page }) => {
     if (url.pathname.endsWith('/dm/bots')) {
       return route.fulfill({
         json: [
-          { _id: 'kaori-fixture', name: 'Kaori', existingConversationId: 'fixture-conversation' },
+          {
+            _id: 'kaori-fixture',
+            name: 'Kaori',
+            botCharacter: 'kaori',
+            existingConversationId: 'fixture-conversation',
+          },
         ],
       });
     }
@@ -38,6 +43,32 @@ async function openGuestChat(page) {
   await expect(chat.getByRole('textbox', { name: 'Reply to Kaori', exact: true })).toBeVisible();
   return chat;
 }
+
+test('coaching starts in chat with a draft the rider can change', async ({ page }) => {
+  const chat = await openGuestChat(page);
+  await chat.getByRole('button', { name: 'Coach me' }).click();
+  const field = chat.getByRole('textbox', { name: 'Reply to Kaori' });
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue(/^Coach me/);
+  await field.fill('Coach me on ollies');
+  await expect(chat.getByRole('button', { name: 'Coach me' })).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('Kaori Live offers coaching inside the conversation', async ({ page, baseURL }) => {
+  const payload = Buffer.from(
+    JSON.stringify({ userId: 'rider-fixture', name: 'Test Rider' }),
+  ).toString('base64url');
+  await page
+    .context()
+    .addCookies([{ name: 'token', value: `e30.${payload}.fixture`, url: baseURL }]);
+  await page.goto('/kaori-live');
+  await page.getByRole('button', { name: 'Coach me', exact: true }).click();
+  const field = page.getByLabel('Message Kaori Live');
+  await expect(field).toHaveValue(/^Coach me/);
+  await expect(field).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Speak to Kaori' })).toBeVisible();
+});
 
 async function openGate(page) {
   const chat = await openGuestChat(page);
