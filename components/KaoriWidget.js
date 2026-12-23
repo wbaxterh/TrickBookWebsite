@@ -134,6 +134,9 @@ export default function KaoriWidget() {
     const onOpenRequest = (event) => {
       if (hidden || open) return;
       externalTriggerRef.current = event.detail?.trigger || null;
+      const suggestion = event.detail?.draft;
+      if (typeof suggestion === 'string' && suggestion.trim())
+        setDraft((current) => current || suggestion.slice(0, 2000));
       setOpen(true);
       trackKaoriEvent('kaori_opened', { authenticated: loggedIn === true });
     };
