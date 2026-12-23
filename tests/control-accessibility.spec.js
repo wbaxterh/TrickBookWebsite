@@ -161,9 +161,10 @@ test('Couch hero actions are single keyboard-focusable links', async ({ page }) 
     _id: 'fixture-film',
     slug: 'fixture-film',
     title: 'Fixture film',
-    thumbnails: { poster: '/fixture-missing-poster.jpg' },
+    thumbnails: { poster: 'https://api.thetrickbook.com/assets/fixture-poster.jpg' },
   };
-  await page.route('**/couch/featured', (route) => route.fulfill({ json: film }));
+  await page.route('**/couch/videos?**', (route) => route.fulfill({ json: [film] }));
+  await page.route('**/_next/image?**', (route) => route.fulfill({ status: 404 }));
   await page.goto('/media?tab=couch');
   for (const name of ['Watch Now', 'More Info']) {
     const link = page.getByRole('link', { name, exact: true });
