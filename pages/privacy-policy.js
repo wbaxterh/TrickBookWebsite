@@ -500,7 +500,7 @@ export default function PrivacyPolicy() {
                   <a href="/delete-account" className="underline">
                     Request deletion of your TrickBook account
                   </a>{' '}
-                  or contact support@thetrickbook.com for a data export. We verify ownership before
+                  or contact admin@thetrickbook.com for a data export. We verify ownership before
                   fulfilling requests. Records required for legal, billing or safety obligations may
                   be retained.
                 </p>

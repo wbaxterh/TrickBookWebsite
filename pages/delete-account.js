@@ -13,9 +13,9 @@ export default function DeleteAccount() {
       </p>
       <a
         className="block underline font-semibold"
-        href="mailto:support@thetrickbook.com?subject=Delete%20my%20TrickBook%20account"
+        href="mailto:admin@thetrickbook.com?subject=Delete%20my%20TrickBook%20account"
       >
-        Request deletion at support@thetrickbook.com
+        Request deletion at admin@thetrickbook.com
       </a>
       <p>
         After we verify ownership, we aim to delete your profile, progress, lists, posts, uploaded
