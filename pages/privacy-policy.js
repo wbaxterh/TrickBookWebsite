@@ -26,7 +26,7 @@ export default function PrivacyPolicy() {
         <link rel="icon" href="/favicon.png" />
         <meta
           name="description"
-          content="TrickBook Privacy Policy - Your data belongs to you. We never sell, share, or monetize your personal information."
+          content="How TrickBook uses rider data, location, messages and subscription information, and how to request deletion."
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="index, follow" />
@@ -85,13 +85,14 @@ export default function PrivacyPolicy() {
                 <div className="flex items-start gap-3">
                   <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
                   <span className="text-sm text-foreground">
-                    <strong>End-to-end encryption</strong> for messages
+                    <strong>Private messaging</strong> between participants. Messages are processed
+                    by our servers.
                   </span>
                 </div>
                 <div className="flex items-start gap-3">
                   <CheckCircle className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
                   <span className="text-sm text-foreground">
-                    <strong>Delete your data</strong> anytime, completely
+                    <a href="/delete-account">Request account and data deletion</a>
                   </span>
                 </div>
               </div>
@@ -152,8 +153,20 @@ export default function PrivacyPolicy() {
                         • <strong>Direct messages</strong> - Private conversations with your homies
                       </li>
                       <li>
-                        • <strong>Spot submissions</strong> - Skate spots you contribute to the
-                        community
+                        • <strong>Location and spots</strong> - With permission, location may be
+                        precise. Coordinates can be sent to our servers and mapping providers for
+                        nearby results and address lookup. A submitted map pin can be visible to
+                        other riders. You can deny permission and select a pin manually.
+                      </li>
+                      <li>
+                        • <strong>Kaori and reports</strong> - Chat text and voice inputs may be
+                        processed by AI, speech and hosting providers to respond. Reports can
+                        include the flagged message and account identifiers for review.
+                      </li>
+                      <li>
+                        • <strong>Plus</strong> - Stripe handles web payments. Apple or Google
+                        handles in-app payments. RevenueCat processes purchase records and an
+                        account identifier to verify access and restores.
                       </li>
                     </ul>
                   </div>
@@ -161,10 +174,6 @@ export default function PrivacyPolicy() {
                   <div className="border-l-2 border-yellow-500 pl-4">
                     <h3 className="font-semibold text-foreground">What We DON'T Collect</h3>
                     <ul className="text-sm text-muted-foreground mt-2 space-y-1">
-                      <li>
-                        • <XCircle className="h-4 w-4 text-red-500 inline mr-1" />
-                        Your precise location (spots use city-level only)
-                      </li>
                       <li>
                         • <XCircle className="h-4 w-4 text-red-500 inline mr-1" />
                         Your contacts or phone number
@@ -488,9 +497,12 @@ export default function PrivacyPolicy() {
                   </li>
                 </ul>
                 <p className="text-sm text-muted-foreground mt-4">
-                  When you delete your account, we permanently remove all your data within 30 days.
-                  This includes your profile, posts, comments, messages, and progress data. This is
-                  real deletion - not just hiding your data like some platforms do.
+                  <a href="/delete-account" className="underline">
+                    Request deletion of your TrickBook account
+                  </a>{' '}
+                  or contact support@thetrickbook.com for a data export. We verify ownership before
+                  fulfilling requests. Records required for legal, billing or safety obligations may
+                  be retained.
                 </p>
               </CardContent>
             </Card>
