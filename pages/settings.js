@@ -841,7 +841,21 @@ export default function SettingsPage() {
 
                       {/* Manage Subscription */}
                       <div className="pt-4 border-t border-border">
-                        {subscription.status === 'canceled' ? (
+                        {['app_store', 'play_store'].includes(subscription.provider) ? (
+                          <a
+                            className="underline"
+                            href={
+                              subscription.provider === 'app_store'
+                                ? 'https://apps.apple.com/account/subscriptions'
+                                : 'https://play.google.com/store/account/subscriptions?sku=trickbook_plus&package=com.thetrickbook.trickbook'
+                            }
+                          >
+                            Manage subscription in{' '}
+                            {subscription.provider === 'app_store'
+                              ? 'the App Store'
+                              : 'Google Play'}
+                          </a>
+                        ) : subscription.status === 'canceled' ? (
                           <Button
                             onClick={async () => {
                               setSubscriptionLoading(true);
