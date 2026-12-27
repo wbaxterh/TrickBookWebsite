@@ -53,6 +53,18 @@ test('review a clip privately and correct a single try on mobile', async ({ page
   await button('Landed').click();
   await expect(status).toContainText('1 landed · 1 missed · 0 unclear');
   await expect(status).toContainText('Replay a make and a miss');
+  await button('Compare frames at 0:02.0').click();
+  await expect(button('1s after')).toBeEnabled();
+  await expect(video).toHaveJSProperty('currentTime', 7);
+  await button('0.25s before').click();
+  await expect(video).toHaveJSProperty('currentTime', 1.75);
+  await seek(11.5);
+  await button('Unclear').click();
+  await button('Compare frames at 0:11.5').click();
+  await expect(panel.getByText(/Keep filming after landing/)).toBeVisible();
+  await expect(button('1s after')).toBeDisabled();
+  await button('Delete mark at 0:11.5').click();
+  await expect(panel.locator('canvas')).toHaveCount(0);
   await button('Ask Kaori about these counts').click();
   const draft = page.getByRole('textbox', { name: 'Reply to Kaori' });
   await expect(draft).toHaveValue(/Ollie.*1 landed out of 2 clear tries/);

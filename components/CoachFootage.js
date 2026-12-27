@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { requestKaoriOpen } from '../lib/kaoriUi';
+import AttemptFrames from './AttemptFrames';
 
 const control = 'min-h-11 rounded-lg border border-border px-2 font-semibold hover:bg-muted';
 
@@ -29,6 +30,7 @@ function Review({ plan, src }) {
   const [speed, setSpeed] = useState(1);
   const [failed, setFailed] = useState(false);
   const [marks, setMarks] = useState([]);
+  const [inspect, setInspect] = useState(null);
   const landed = marks.filter((mark) => mark.result === 'Landed').length;
   const missed = marks.filter((mark) => mark.result === 'Missed').length;
 
@@ -146,6 +148,12 @@ function Review({ plan, src }) {
           </button>
         </div>
       )}
+      {marks.length > 0 && (
+        <p>
+          Compare frames around a mark on this device. Tap a frame to seek. These checks do not
+          grade the trick.
+        </p>
+      )}
       <ol className="max-h-48 overflow-y-auto">
         {marks.map(({ time, result }) => (
           <li key={time} className="flex items-center justify-between border-t border-border">
@@ -160,16 +168,32 @@ function Review({ plan, src }) {
               {timestamp(time)} · {result}
             </button>
             <button
+              type="button"
+              className="min-h-11 px-2 underline"
+              aria-expanded={inspect === time}
+              aria-label={`Compare frames at ${timestamp(time)}`}
+              onClick={() => {
+                video.current.pause();
+                setInspect(inspect === time ? null : time);
+              }}
+            >
+              {inspect === time ? 'Hide' : 'Frames'}
+            </button>
+            <button
               className="min-h-11 px-2"
               type="button"
               aria-label={`Delete mark at ${timestamp(time)}`}
-              onClick={() => setMarks(marks.filter((attempt) => attempt.time !== time))}
+              onClick={() => {
+                if (inspect === time) setInspect(null);
+                setMarks(marks.filter((attempt) => attempt.time !== time));
+              }}
             >
               Delete
             </button>
           </li>
         ))}
       </ol>
+      {inspect !== null && <AttemptFrames key={inspect} src={src} time={inspect} player={video} />}
     </>
   );
 }
