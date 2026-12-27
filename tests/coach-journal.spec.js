@@ -4,6 +4,30 @@ const key = 'trickbook:coach:journal:v1';
 const stored = (page) => page.evaluate((key) => localStorage.getItem(key), key);
 const journal = (page) => page.getByRole('region', { name: 'Ride journal' });
 
+test('sign-in resolves before a rider can enter counts', async ({ page, baseURL }) => {
+  const payload = Buffer.from(JSON.stringify({ userId: 'rider-fixture' })).toString('base64url');
+  await page
+    .context()
+    .addCookies([{ name: 'token', value: `e30.${payload}.fixture`, url: baseURL }]);
+  await page.routeWebSocket(/api\.thetrickbook\.com/, (socket) => socket.close());
+  await page.route('**/api/**', (route) => route.fulfill({ json: {} }));
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/auth/session', async (route) => {
+    await gate;
+    await route.fulfill({ json: {} });
+  });
+  await page.goto('/coach', { waitUntil: 'domcontentloaded' });
+  const goal = page.getByLabel('Goal', { exact: true });
+  await expect(page.getByText('Checking your sign-in…')).toBeVisible();
+  await expect(goal).toBeDisabled();
+  release();
+  await goal.fill('Rolling ollies');
+  await expect(goal).toHaveValue('Rolling ollies');
+});
+
 test('account baseline is opt-in, loads on a new visit and can be forgotten', async ({
   page,
   baseURL,
