@@ -292,10 +292,10 @@ function Plan({ plan, edit }) {
 
 export default function Coach() {
   const { userId, loggedIn } = useContext(AuthContext);
-  return <RiderPlanner key={loggedIn && userId ? userId : 'guest'} />;
+  return <RiderPlanner key={userId || 'guest'} accountReady={loggedIn !== null} />;
 }
 
-function RiderPlanner() {
+function RiderPlanner({ accountReady }) {
   const [plan, setPlan] = useState(null);
   const [hydrated, setHydrated] = useState(false);
   const [draft, setDraft] = useState({ sport: 'skateboarding' });
@@ -414,8 +414,9 @@ function RiderPlanner() {
             className="ph-no-capture"
           >
             {!hydrated && <p>Enable JavaScript to preview your plan.</p>}
+            {hydrated && !accountReady && <p>Checking your sign-in…</p>}
             <fieldset
-              disabled={!hydrated || busy}
+              disabled={!hydrated || !accountReady || busy}
               className="grid min-w-0 items-start gap-5 md:grid-cols-2"
             >
               <section className={`${card} space-y-4`}>
@@ -527,7 +528,7 @@ function RiderPlanner() {
             </fieldset>
           </form>
         )}
-        <div className="ph-no-capture mt-5" inert={busy ? '' : undefined}>
+        <div className="ph-no-capture mt-5" inert={busy || !accountReady ? '' : undefined}>
           <CoachJournal plan={plan} onResume={showPlan} />
         </div>
         <p className="mt-5 text-center text-sm text-muted-foreground">
