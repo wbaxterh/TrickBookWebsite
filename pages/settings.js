@@ -34,6 +34,7 @@ import { useRouter } from 'next/router';
 import { useTheme } from 'next-themes';
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../auth/AuthContext';
+import { PortfolioEditor } from '../components/MemberPortfolio';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Input } from '../components/ui/input';
@@ -724,6 +725,13 @@ export default function SettingsPage() {
                 </CardContent>
               </Card>
 
+              {token && (
+                <PortfolioEditor
+                  key={`${userId}:${networkEnabled}`}
+                  token={token}
+                  userId={userId}
+                />
+              )}
               {/* Network */}
               <Card>
                 <CardHeader>
@@ -738,7 +746,8 @@ export default function SettingsPage() {
                     <div>
                       <p className="font-medium">Discoverable</p>
                       <p className="text-sm text-muted-foreground">
-                        Allow other riders to find you and send homie requests
+                        Allow other riders to find you and send homie requests. Turning this off
+                        also removes your portfolio.
                       </p>
                     </div>
                     <Switch
