@@ -1,5 +1,7 @@
 import {
   ArrowRight,
+  ArrowUpRight,
+  CalendarDays,
   Check,
   Download,
   MapPin,
@@ -9,35 +11,32 @@ import {
   Target,
   Users,
 } from 'lucide-react';
+import localFont from 'next/font/local';
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect } from 'react';
 import { AuthContext } from '../auth/AuthContext';
 import FeatureShowcase from '../components/FeatureShowcase';
 import { trackAppStoreClick, trackCtaClick, trackHeroVariant } from '../lib/analytics';
 import { useScrollDepthTracking, useSectionViewTracking } from '../lib/useScrollTracking';
 import nextI18NextConfig from '../next-i18next.config';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_BASE_URL || '';
+const display = localFont({
+  src: '../styles/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2',
+  weight: '900',
+  style: 'italic',
+  display: 'swap',
+});
 
-function formatNumber(num) {
-  if (num >= 1000) return `${(num / 1000).toFixed(1).replace(/\.0$/, '')}k`;
-  return Number(num || 0).toLocaleString();
-}
-
-function useStats() {
-  const [stats, setStats] = useState(null);
-  useEffect(() => {
-    fetch(`${API_BASE}/stats`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Stats unavailable'))))
-      .then(setStats)
-      .catch(() => {});
-  }, []);
-  return stats;
-}
+const explore = [
+  { key: 'learn', href: '/trickipedia', icon: Target },
+  { key: 'ride', href: '/spots', icon: MapPin },
+  { key: 'events', href: '/events', icon: CalendarDays },
+  { key: 'scene', href: '/riders', icon: Users },
+];
 
 function AppStoreBadges({ className = '', location = 'unknown' }) {
   const { t } = useTranslation('home');
@@ -79,20 +78,13 @@ function AppStoreBadges({ className = '', location = 'unknown' }) {
 export default function Home() {
   const { t } = useTranslation('home');
   const { loggedIn } = useContext(AuthContext);
-  const stats = useStats();
   useScrollDepthTracking();
 
   const heroRef = useSectionViewTracking('hero_intent');
   const companionRef = useSectionViewTracking('kaori_companion');
   const appRef = useSectionViewTracking('app_conversion');
 
-  useEffect(() => trackHeroVariant('intent-first'), []);
-
-  const statItems = [
-    { value: stats?.tricks || 1889, label: t('stats.tricks'), icon: Target },
-    { value: stats?.spots || 4869, label: t('stats.spots'), icon: MapPin },
-    { value: stats?.users || 354, label: t('stats.riders'), icon: Users },
-  ];
+  useEffect(() => trackHeroVariant('boardsports'), []);
 
   return (
     <>
@@ -111,108 +103,76 @@ export default function Home() {
         <meta property="og:url" content="https://thetrickbook.com" />
       </Head>
 
-      <main className="bg-[#080908] text-white">
+      <div className="bg-[#080908] text-white">
         <section
           ref={heroRef}
-          className="relative isolate flex min-h-[85vh] items-center overflow-hidden border-b border-white/5 pt-24 md:min-h-[92vh] md:pt-28"
+          className="relative isolate flex min-h-[clamp(620px,82svh,940px)] items-end overflow-hidden md:items-center"
         >
-          {/* Real action photo — full-bleed background */}
-          <Image
-            src="/hero-ride.jpg"
-            alt="Rider boosting a backside 450 over the corrugated gap at the cable park"
-            fill
-            priority
-            sizes="100vw"
-            className="-z-20 object-cover object-[62%_28%]"
-          />
-          {/* Dark brand overlays — hold the near-black feel and keep text legible */}
-          <div className="absolute inset-0 -z-10 bg-[#080908]/55 lg:bg-transparent" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#080908] via-[#080908]/80 to-transparent" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#080908] via-[#080908]/15 to-[#080908]/45" />
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_16%_18%,rgba(250,204,21,0.12),transparent_42%)]" />
-
-          <div className="relative container mx-auto w-full min-w-0 px-4 pb-16 md:pb-24">
-            <div className="grid min-w-0 items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-              <div className="text-center lg:text-left">
-                <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-yellow-300/20 bg-yellow-300/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-yellow-200 backdrop-blur">
-                  <Sparkles className="h-4 w-4" />
-                  {t('intent.eyebrow')}
-                </div>
-                <h1 className="mb-6 text-[clamp(3.2rem,7vw,6.6rem)] font-black leading-[0.88] tracking-[-0.065em] drop-shadow-[0_2px_24px_rgba(0,0,0,0.55)]">
-                  {t('intent.headline.line1')}
-                  <span className="block text-yellow-300">{t('intent.headline.line2')}</span>
-                </h1>
-                <p className="mx-auto mb-8 max-w-xl text-lg leading-relaxed text-gray-200 md:text-xl lg:mx-0">
-                  {t('intent.subline')}
-                </p>
-                <div className="mb-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-2 rounded-xl bg-yellow-300 px-6 py-3.5 font-bold !text-black no-underline transition-transform hover:-translate-y-0.5 hover:!text-black"
-                    onClick={() => {
-                      trackCtaClick('see_features', 'hero');
-                      document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                  >
-                    {t('product.heroCta')} <ArrowRight className="h-4 w-4" />
-                  </button>
-                  <AppStoreBadges
-                    className="justify-center lg:justify-start"
-                    location="homepage_hero"
-                  />
-                </div>
-                <p className="flex items-center justify-center gap-2 text-sm text-gray-300 lg:justify-start">
-                  <Check className="h-4 w-4 text-emerald-400" /> {t('product.heroProof')}
-                </p>
-              </div>
-
-              {/* Phone showing the rider's real trick list */}
-              <div className="relative mx-auto mt-4 w-full max-w-[440px] lg:mt-0">
-                <div className="relative mx-auto w-[58%] max-w-[250px] rotate-[3deg] transition-transform duration-500 hover:rotate-0 lg:ml-auto lg:mr-6">
-                  <div className="overflow-hidden rounded-[2.2rem] border border-white/10 bg-black p-2 shadow-[0_40px_70px_-20px_rgba(0,0,0,0.85)]">
-                    <Image
-                      src="/tricklist-screen.png"
-                      width={332}
-                      height={720}
-                      alt={t('product.dashboardAlt')}
-                      className="h-auto w-full rounded-[1.7rem]"
-                    />
-                  </div>
-                  <div className="absolute -left-8 top-10 rounded-2xl border border-white/10 bg-black/85 p-3 shadow-xl backdrop-blur md:-left-12 md:p-4">
-                    <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                      {t('product.floating.justLogged')}
-                    </p>
-                    <p className="mb-0 flex items-center gap-2 text-sm font-bold md:text-base">
-                      <span className="h-2 w-2 rounded-full bg-yellow-300" /> BS 450
-                      <span className="text-yellow-300">· {t('product.floating.landed')}</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
+          <div className="absolute inset-0 -z-20 mx-auto max-w-[1900px]">
+            <Image
+              src="/hero-ride.jpg"
+              alt="Rider boosting a backside 450 over the corrugated gap at the cable park"
+              fill
+              priority
+              sizes="(min-width: 1900px) 1900px, 100vw"
+              className="object-cover object-[52%_55%] md:object-[50%_39%]"
+            />
+            <div className="absolute inset-0 hidden bg-gradient-to-l from-[#080908] to-transparent to-20% min-[1901px]:block" />
+          </div>
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,#080908_4%,rgba(8,9,8,.83)_35%,transparent_72%)] md:bg-[linear-gradient(90deg,#080908_0%,rgba(8,9,8,.78)_30%,transparent_66%)]" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/60 via-transparent to-black/30" />
+          <div
+            className="mx-auto w-full max-w-[1440px] px-[6vw] pb-9 pt-64 text-left md:pb-20 md:pt-28 xl:px-20"
+            dir="ltr"
+          >
+            <h1
+              className={`${display.className} mb-5 text-[min(15vw,92px)] uppercase leading-[0.88] tracking-[-0.025em] md:text-[min(8.8vw,132px)]`}
+            >
+              {t('intent.headline.line1')}{' '}
+              <span className="block text-yellow-300">{t('intent.headline.line2')}</span>{' '}
+              {t('intent.headline.line3')}
+            </h1>
+            <p className="mb-6 max-w-[26rem] text-base leading-snug text-gray-100 md:max-w-[42vw] lg:max-w-[26rem] lg:text-lg">
+              {t('intent.subline')}
+            </p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link
+                href={loggedIn ? '/trickbook' : '/signup'}
+                className="inline-flex items-center gap-3 rounded-lg bg-yellow-300 px-5 py-3 font-bold !text-black no-underline transition-colors hover:bg-yellow-200"
+                onClick={() => trackCtaClick(loggedIn ? 'open_trickbook' : 'join_free', 'hero')}
+              >
+                {t(loggedIn ? 'intent.open' : 'intent.join')} <ArrowRight aria-hidden size={20} />
+              </Link>
+              <a
+                href="#features"
+                className="py-3 text-sm font-semibold !text-white underline underline-offset-4 hover:!text-yellow-300"
+                onClick={() => trackCtaClick('see_features', 'hero')}
+              >
+                {t('product.heroCta')}
+              </a>
             </div>
           </div>
         </section>
 
-        <section className="border-b border-white/5 bg-[#0d0e0d]">
-          <div className="container mx-auto grid grid-cols-3 divide-x divide-white/10 px-4 py-6">
-            {statItems.map(({ value, label, icon: Icon }) => (
-              <div
-                key={label}
-                className="flex flex-col items-center gap-1 px-2 text-center sm:flex-row sm:justify-center sm:gap-3"
+        <nav aria-label={t('intent.explore')} className="border-y border-white/10 bg-[#101110]">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-2 px-[4vw] md:grid-cols-4 xl:px-12">
+            {explore.map(({ key, href, icon: Icon }) => (
+              <Link
+                key={key}
+                href={href}
+                onClick={() => trackCtaClick(key, 'home_explore')}
+                className="group flex items-center gap-2 px-2 py-5 text-sm font-bold !text-white no-underline hover:!text-yellow-300 lg:gap-4 lg:px-6 lg:py-8 lg:text-lg"
               >
-                <Icon className="h-4 w-4 text-yellow-300 sm:h-5 sm:w-5" />
-                <div className="sm:text-left">
-                  <p className="mb-0 text-xl font-black tabular-nums md:text-2xl">
-                    {formatNumber(value)}+
-                  </p>
-                  <p className="mb-0 text-[10px] uppercase tracking-wider text-gray-500 md:text-xs">
-                    {label}
-                  </p>
-                </div>
-              </div>
+                <Icon aria-hidden className="h-5 w-5 shrink-0 text-yellow-300" />
+                {t(`intent.${key}.title`)}
+                <ArrowUpRight
+                  aria-hidden
+                  className="ml-auto hidden h-4 w-4 text-gray-400 group-hover:text-yellow-300 lg:block"
+                />
+              </Link>
             ))}
           </div>
-        </section>
+        </nav>
 
         <section id="features" className="border-b border-white/5 py-20 md:py-28">
           <div className="container mx-auto px-4">
@@ -295,7 +255,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </>
   );
 }
