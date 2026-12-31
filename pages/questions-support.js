@@ -1,22 +1,25 @@
 import { Alert, Button, CircularProgress, Snackbar, TextField } from '@mui/material';
-import axios from 'axios';
 import { Field, Form, Formik } from 'formik';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
-import * as Yup from 'yup';
 import PageHeader from '../components/PageHeader';
+import { ContactSchema, useContactForm } from '../components/useContactForm';
 import styles from '../styles/questions.module.css';
-
-const ContactSchema = Yup.object().shape({
-  name: Yup.string().required('Name is required'),
-  email: Yup.string().email('Invalid email').required('Email is required'),
-  message: Yup.string().required('Message is required'),
-});
 
 export default function QuestionsSupport() {
   const [successMessage, setSuccessMessage] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
+  const contact = useContactForm(
+    () => {
+      setErrorMessage(null);
+      setSuccessMessage('Message sent successfully!');
+    },
+    (message) => {
+      setSuccessMessage(null);
+      setErrorMessage(message);
+    },
+  );
 
   return (
     <>
@@ -61,23 +64,7 @@ export default function QuestionsSupport() {
           <Formik
             initialValues={{ name: '', email: '', message: '' }}
             validationSchema={ContactSchema}
-            onSubmit={async (values, { setSubmitting, resetForm }) => {
-              try {
-                setSubmitting(true);
-                // Send form data to your email endpoint
-                await axios.post('https://api.thetrickbook.com/api/contact/send-email', {
-                  name: values.name,
-                  email: values.email,
-                  message: values.message,
-                });
-                setSuccessMessage('Message sent successfully!');
-                resetForm();
-              } catch (_error) {
-                setErrorMessage('Failed to send message. Please try again.');
-              } finally {
-                setSubmitting(false);
-              }
-            }}
+            onSubmit={contact.submit}
           >
             {({ isSubmitting, errors, touched }) => (
               <Form className="mt-4">
@@ -119,8 +106,14 @@ export default function QuestionsSupport() {
                     className="mb-3"
                   />
                 </div>
-                <div className="flex justify-between">
-                  <Button variant="contained" color="primary" type="submit" disabled={isSubmitting}>
+                {contact.challenge}
+                <div className="flex justify-between mt-4">
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    type="submit"
+                    disabled={isSubmitting || !contact.ready}
+                  >
                     {isSubmitting ? <CircularProgress size={24} /> : 'Submit'}
                   </Button>
                   <Link href="/">

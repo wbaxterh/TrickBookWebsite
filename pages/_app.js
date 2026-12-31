@@ -47,6 +47,8 @@ function App({ Component, pageProps: { session, ...pageProps } }) {
     document.documentElement.dir = RTL_LOCALES.includes(lang) ? 'rtl' : 'ltr';
   }, [locale]);
 
+  if (pathname === '/mobile-challenge') return <Component {...pageProps} />;
+
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
       <MuiThemeProvider theme={muiTheme}>

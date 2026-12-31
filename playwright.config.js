@@ -13,6 +13,7 @@ module.exports = defineConfig({
     trace: 'on-first-retry',
   },
   webServer: {
+    env: { NEXT_PUBLIC_TURNSTILE_SITE_KEY: 'mock' },
     command: `npm run dev -- --hostname 127.0.0.1 --port ${port}`,
     url: `${baseURL}/blog/how-to-boardslide`,
     reuseExistingServer: true,
