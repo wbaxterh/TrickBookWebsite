@@ -1,20 +1,14 @@
-import axios from 'axios';
 import { Form, Formik } from 'formik';
 import { ArrowLeft, CheckCircle, MessageSquare, Send, X, XCircle } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
-import * as Yup from 'yup';
 import { Button } from '../components/ui/button.jsx';
 import { Input } from '../components/ui/input.jsx';
 import { Label } from '../components/ui/label.jsx';
 import { Textarea } from '../components/ui/textarea.jsx';
 
-const ContactSchema = Yup.object().shape({
-  name: Yup.string().required('Name is required'),
-  email: Yup.string().email('Invalid email').required('Email is required'),
-  message: Yup.string().required('Message is required'),
-});
+import { ContactSchema, useContactForm } from '../components/useContactForm';
 
 // Simple Toast component
 function Toast({ message, type, onClose }) {
@@ -53,6 +47,10 @@ export default function Contact() {
     setToast({ message, type });
     setTimeout(() => setToast(null), 5000);
   };
+  const contact = useContactForm(
+    () => showToast("Message sent successfully! We'll get back to you soon.", 'success'),
+    (message) => showToast(message, 'error'),
+  );
 
   return (
     <>
@@ -91,22 +89,7 @@ export default function Contact() {
             <Formik
               initialValues={{ name: '', email: '', message: '' }}
               validationSchema={ContactSchema}
-              onSubmit={async (values, { setSubmitting, resetForm }) => {
-                try {
-                  setSubmitting(true);
-                  await axios.post('https://api.thetrickbook.com/api/contact/send-email', {
-                    name: values.name,
-                    email: values.email,
-                    message: values.message,
-                  });
-                  showToast("Message sent successfully! We'll get back to you soon.", 'success');
-                  resetForm();
-                } catch (_error) {
-                  showToast('Failed to send message. Please try again.', 'error');
-                } finally {
-                  setSubmitting(false);
-                }
-              }}
+              onSubmit={contact.submit}
             >
               {({ isSubmitting, errors, touched, values, handleChange, handleBlur }) => (
                 <Form className="space-y-5">
@@ -160,8 +143,13 @@ export default function Contact() {
                     )}
                   </div>
 
+                  {contact.challenge}
                   <div className="flex flex-col sm:flex-row gap-3 pt-4">
-                    <Button type="submit" disabled={isSubmitting} className="flex-1">
+                    <Button
+                      type="submit"
+                      disabled={isSubmitting || !contact.ready}
+                      className="flex-1"
+                    >
                       {isSubmitting ? (
                         <span className="flex items-center gap-2">
                           <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />

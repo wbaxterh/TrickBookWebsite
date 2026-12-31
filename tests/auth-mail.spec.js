@@ -19,6 +19,37 @@ async function solve(page, action) {
   await page.evaluate(() => window.challenge.callback('proof'));
 }
 
+for (const path of ['/contact', '/questions-support']) {
+  test(`${path} only sends with a contact proof and requires a new one on retry`, async ({
+    page,
+  }) => {
+    const messages = [];
+    await page.route('**/api/contact/send-email', (route) => {
+      messages.push(route.request().postDataJSON());
+      return route.fulfill({ status: 403, json: { error: 'Retry challenge' } });
+    });
+    await page.goto(path);
+    await page.fill('input[name=name]', 'Rider');
+    await page.fill('input[name=email]', 'rider@example.org');
+    await page.fill('textarea[name=message]', 'I have a question');
+    const send = page.locator('form button[type=submit]').first();
+    await expect(send).toBeDisabled();
+    await solve(page, 'contact');
+    await send.click();
+    await expect(page.getByText('Retry challenge')).toBeVisible();
+    await expect(send).toBeDisabled();
+    await expect(page.locator('textarea[name=message]')).toHaveValue('I have a question');
+    expect(messages).toEqual([
+      {
+        name: 'Rider',
+        email: 'rider@example.org',
+        message: 'I have a question',
+        turnstileToken: 'proof',
+      },
+    ]);
+  });
+}
+
 test('signup sends only the address and challenge until the code step', async ({ page }) => {
   const requests = [];
   await page.route('**/api/users**', (route) => {
