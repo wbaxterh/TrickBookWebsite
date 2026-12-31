@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { signIn } from 'next-auth/react';
 import { useEffect, useState } from 'react';
+import Turnstile from '../components/Turnstile';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import {
@@ -15,12 +16,17 @@ import {
   trackSignupStarted,
 } from '../lib/analytics';
 
+const usersUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL || `${process.env.NEXT_PUBLIC_BASE_URL}/api`}/users`;
+
 export default function Signup() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState(false);
   const [error, setError] = useState('');
   const [visible, setVisible] = useState(false);
+  const [token, setToken] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [challengeId, setChallengeId] = useState('');
   useEffect(() => {
     trackSignupStarted('web');
   }, []);
@@ -35,27 +41,43 @@ export default function Signup() {
       setBusy(false);
     }
   }
+  async function sendCode(email) {
+    try {
+      const { data } = await axios.post(`${usersUrl}/request-verification`, {
+        email,
+        turnstileToken: token,
+      });
+      setChallengeId(data.challengeId);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not send a code. Please try again.');
+    } finally {
+      setToken('');
+      setAttempt((n) => n + 1);
+      setBusy(false);
+    }
+  }
   async function create(event) {
     event.preventDefault();
-    if (busy || created) return;
+    if (busy || created || !(challengeId || token)) return;
     const form = new FormData(event.currentTarget);
     const name = form.get('name').trim();
-    const email = form.get('email').trim();
+    const email = form.get('email').trim().toLowerCase();
     const password = form.get('password');
-    if (!name) return setError('Enter your name.');
+    if (name.length < 2) return setError('Enter at least two characters for your name.');
     setBusy(true);
     setError('');
+    if (!challengeId) return sendCode(email);
     try {
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL || `${process.env.NEXT_PUBLIC_BASE_URL}/api`}/users`,
-        { name, email, password, signupAttribution: getSignupAttribution() },
-      );
+      await axios.post(usersUrl, {
+        name,
+        email,
+        password,
+        challengeId,
+        verificationCode: form.get('code'),
+        signupAttribution: getSignupAttribution(),
+      });
     } catch (err) {
-      setError(
-        err.response?.status === 400
-          ? 'Check your details or log in if you already have an account.'
-          : 'Could not create your account. Please try again.',
-      );
+      setError(err.response?.data?.error || 'Could not create your account. Please try again.');
       setBusy(false);
       return;
     }
@@ -107,15 +129,17 @@ export default function Signup() {
               Continue with Apple
             </Button>
             <p className="text-center text-sm text-muted-foreground">or sign up with email</p>
-            <label className="block">
+            <label className="block" htmlFor="name">
               Name
-              <Input name="name" autoComplete="name" required className="min-h-11 mt-1" />
+              <Input id="name" name="name" autoComplete="name" required className="min-h-11 mt-1" />
             </label>
-            <label className="block">
+            <label className="block" htmlFor="email">
               Email
               <Input
+                id="email"
                 name="email"
                 type="email"
+                readOnly={busy || !!challengeId}
                 autoComplete="email"
                 required
                 className="min-h-11 mt-1"
@@ -145,12 +169,42 @@ export default function Signup() {
                 </button>
               </div>
             </div>
+            {challengeId ? (
+              <div className="space-y-2">
+                <label className="block" htmlFor="code">
+                  Enter the 8-digit code we emailed you. It expires in 10 minutes.
+                  <Input
+                    id="code"
+                    name="code"
+                    autoComplete="one-time-code"
+                    inputMode="numeric"
+                    required
+                    pattern="[0-9]{8}"
+                    maxLength={8}
+                    className="min-h-11 mt-1"
+                  />
+                </label>
+                <button
+                  className="underline min-h-11"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setError('');
+                    setChallengeId('');
+                  }}
+                >
+                  Change email or request another code
+                </button>
+              </div>
+            ) : (
+              <Turnstile key={attempt} action="signup" onToken={setToken} />
+            )}
             <Button
               type="submit"
-              disabled={busy}
+              disabled={busy || (!challengeId && !token)}
               className="w-full min-h-11 bg-yellow-400 text-black hover:bg-yellow-300"
             >
-              {busy ? 'Connecting…' : 'Create Account'}
+              {busy ? 'Connecting…' : challengeId ? 'Create Account' : 'Send verification code'}
             </Button>
           </form>
         )}

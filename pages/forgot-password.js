@@ -3,6 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
 import Header from '../components/Header';
+import Turnstile from '../components/Turnstile';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
 import { Input } from '../components/ui/input';
@@ -12,9 +13,12 @@ export default function ForgotPassword() {
   const [status, setStatus] = useState('idle'); // idle, loading, success, error
   const [message, setMessage] = useState('');
   const [emailFocused, setEmailFocused] = useState(false);
+  const [token, setToken] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!token || status === 'loading') return;
 
     if (!email) {
       setStatus('error');
@@ -32,7 +36,7 @@ export default function ForgotPassword() {
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ email: email.trim(), turnstileToken: token }),
         },
       );
 
@@ -48,6 +52,9 @@ export default function ForgotPassword() {
     } catch (_error) {
       setStatus('error');
       setMessage('Network error. Please try again.');
+    } finally {
+      setToken('');
+      setAttempt((n) => n + 1);
     }
   };
 
@@ -128,10 +135,10 @@ export default function ForgotPassword() {
                       </div>
                     </div>
 
-                    {/* Submit Button */}
+                    <Turnstile key={attempt} action="password_reset" onToken={setToken} />
                     <Button
                       type="submit"
-                      disabled={status === 'loading'}
+                      disabled={status === 'loading' || !token}
                       className="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-medium"
                     >
                       {status === 'loading' ? (
