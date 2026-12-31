@@ -7,7 +7,7 @@ const api = (process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.thetrickbook.c
   '',
 );
 
-export function useVerifiedPerformances(kind, id) {
+export default function VerifiedPerformances({ kind, id }) {
   const [result, setResult] = useState(null);
   const url = `${api}/performances/${kind}/${id}?include=landings`;
   useEffect(() => {
@@ -21,23 +21,14 @@ export function useVerifiedPerformances(kind, id) {
       .catch(() => {}); // Optional editorial section; keep the underlying page usable.
     return () => controller.abort();
   }, [url, id]);
-  return result?.url === url ? result.items : [];
-}
-
-export default function VerifiedPerformances({ kind, id }) {
-  const items = useVerifiedPerformances(kind, id);
-  return <PerformanceList kind={kind} items={items} />;
-}
-
-export function PerformanceList({ kind, items }) {
-  if (!items.length) return null;
+  if (result?.url !== url || !result.items.length) return null;
   return (
     <section
       className="my-6 rounded-xl border border-current/20 p-5"
       aria-label="Verified performances"
     >
       <h2 className="text-xl font-bold">Verified performances</h2>
-      {items.map(
+      {result.items.map(
         ({
           id: key,
           trick,

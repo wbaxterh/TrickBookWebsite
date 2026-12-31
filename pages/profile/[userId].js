@@ -29,7 +29,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../auth/AuthContext';
-import { MemberPortfolio } from '../../components/MemberPortfolio';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent } from '../../components/ui/card';
@@ -349,12 +348,6 @@ export default function PublicProfile() {
                           Edit Profile
                         </Button>
                       </Link>
-                      <Link
-                        href="/settings?tab=preferences#portfolio"
-                        className="self-center px-2 py-2 text-sm font-medium underline"
-                      >
-                        Manage portfolio
-                      </Link>
                     </>
                   ) : (
                     <>
@@ -449,9 +442,6 @@ export default function PublicProfile() {
 
         {/* Main Content */}
         <div className="max-w-4xl mx-auto px-4 py-8">
-          {token && profile._id === userId && (
-            <MemberPortfolio key={userId} token={token} userId={userId} />
-          )}
           <Tabs defaultValue="about" className="w-full">
             <TabsList className="grid w-full grid-cols-3 mb-6">
               <TabsTrigger value="about">About</TabsTrigger>

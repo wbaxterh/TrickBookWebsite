@@ -1,15 +1,13 @@
 import { ArrowLeft, Award, Film, Flame, Globe, MapPin } from 'lucide-react';
 import Head from 'next/head';
 import Link from 'next/link';
-import CareerTimeline from '../../components/CareerTimeline';
 import ContestHistory, { ResultSource } from '../../components/ContestHistory';
 import { Card, CardContent } from '../../components/ui/card';
-import { PerformanceList, useVerifiedPerformances } from '../../components/VerifiedPerformances';
+import VerifiedPerformances from '../../components/VerifiedPerformances';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.thetrickbook.com/api';
 
 export default function EditorialRiderProfile({ rider }) {
-  const performances = useVerifiedPerformances('rider', rider._id);
   const location = [rider.nationality, rider.homeRegion].filter(Boolean).join(' · ');
   const instagram = rider.socialLinks?.find((link) => link.platform === 'instagram');
 
@@ -106,8 +104,7 @@ export default function EditorialRiderProfile({ rider }) {
           <p className="mb-8 max-w-3xl text-lg leading-relaxed">{rider.biography}</p>
         )}
 
-        <CareerTimeline key={rider.slug} rider={rider} performances={performances} />
-        <PerformanceList kind="rider" items={performances} />
+        <VerifiedPerformances kind="rider" id={rider._id} />
         <div className="mb-8 grid gap-4 md:grid-cols-2">
           {rider.sponsors?.length > 0 && (
             <Card>
