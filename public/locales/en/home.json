@@ -6,20 +6,24 @@
     "ogDescription": "The free app for action sports riders to track tricks, discover spots, and connect with the community."
   },
   "intent": {
-    "eyebrow": "Your next session starts here",
     "headline": {
-      "line1": "FIND YOUR",
-      "line2": "NEXT MOVE."
+      "line1": "Join the",
+      "line2": "Boardsports",
+      "line3": "Platform"
     },
-    "subline": "Whether you're learning your first trick or hunting for a new place to ride, TrickBook gets you to something useful in seconds.",
+    "subline": "Track the tricks you land, find spots worth the trip, and meet riders who share your stoke.",
+    "join": "Join for free",
+    "open": "Open TrickBook",
+    "explore": "Explore TrickBook",
+    "credits": "Rider photo credits",
     "noAccount": "Explore first. No account required.",
     "learn": { "title": "Learn a trick", "text": "Clear steps, videos, and what to learn next." },
-    "ride": { "title": "Find a place to ride", "text": "Discover spots, parks, and resorts near you." },
-    "events": { "title": "See what's happening", "text": "Find contests, sessions, premieres, and meetups." },
-    "scene": { "title": "Connect with the scene", "text": "Find riders, crews, and local knowledge." }
+    "ride": { "title": "Find a spot", "text": "Discover spots, parks, and resorts near you." },
+    "events": { "title": "See events", "text": "Find contests, sessions, premieres, and meetups." },
+    "scene": { "title": "Meet riders", "text": "Find riders, crews, and local knowledge." }
   },
   "product": {
-    "heroCta": "See what TrickBook does",
+    "heroCta": "How it works",
     "heroProof": "Free to start. Built for every level and every session.",
     "dashboardAlt": "TrickBook mobile app dashboard showing goals, progress, quick actions, and community activity",
     "tricklistAlt": "A TrickBook custom trick list with landed and to-do trick statuses",
