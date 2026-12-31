@@ -15,11 +15,14 @@ import {
   storeSignupTouchForOAuth,
   trackSignupStarted,
 } from '../lib/analytics';
+import { eventReturnPath } from '../lib/onboarding';
 
 const usersUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL || `${process.env.NEXT_PUBLIC_BASE_URL}/api`}/users`;
 
 export default function Signup() {
   const router = useRouter();
+  const eventPath = eventReturnPath(router.query);
+  const callbackUrl = eventPath || '/spots';
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState(false);
   const [error, setError] = useState('');
@@ -35,7 +38,7 @@ export default function Signup() {
     try {
       trackSignupStarted(provider);
       storeSignupTouchForOAuth();
-      await signIn(provider, { callbackUrl: '/spots' });
+      await signIn(provider, { callbackUrl });
     } catch {
       setError('Could not open sign-in. Try again.');
       setBusy(false);
@@ -85,7 +88,7 @@ export default function Signup() {
     try {
       const result = await signIn('credentials', { redirect: false, email, password });
       if (!result?.ok || result.error) throw new Error('Login failed');
-      await router.replace('/spots');
+      await router.replace(callbackUrl);
     } catch {
       setError('Account created. Log in to finish setup.');
       setBusy(false);
@@ -99,7 +102,9 @@ export default function Signup() {
       <section className="mx-auto max-w-md px-5 py-10 text-foreground">
         <h1 className="text-3xl font-black tracking-tight">Join TrickBook</h1>
         <p className="mt-2 mb-6 text-muted-foreground">
-          Find places to ride, learn tricks and track your progress.
+          {eventPath
+            ? 'We’ll take you back to the event so you can save it or add it to your calendar.'
+            : 'Find places to ride, learn tricks and track your progress.'}
         </p>
         {error && (
           <p role="alert" className="mb-4">
@@ -210,7 +215,7 @@ export default function Signup() {
         )}
         <p className="text-center mt-5">
           {!created && 'Already have an account? '}
-          <Link className="underline" href="/login?callbackUrl=/spots">
+          <Link className="underline" href={{ pathname: '/login', query: { callbackUrl } }}>
             Log in
           </Link>
         </p>

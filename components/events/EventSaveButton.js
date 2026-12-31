@@ -1,7 +1,9 @@
 import { Bell, Check, Loader2 } from 'lucide-react';
+import Link from 'next/link';
 import { useContext } from 'react';
 import { AuthContext } from '../../auth/AuthContext';
 import { getEventId } from '../../lib/eventSaves';
+import { eventSignupLink } from '../../lib/onboarding';
 import { Button } from '../ui/button';
 import { EventSaveFeedback, useEventSaves } from './EventSavesProvider';
 
@@ -34,8 +36,19 @@ export default function EventSaveButton({ event }) {
       </Button>
       <EventSaveFeedback />
       {saved && loggedIn === false && (
-        <p className="mt-2 text-xs text-muted-foreground">
-          Saved in this browser. Sign in to keep it with your account.
+        <p className="mt-2 text-sm text-muted-foreground">
+          Saved in this browser.{' '}
+          <Link className="underline font-semibold" href={eventSignupLink(event.slug)}>
+            Join TrickBook
+          </Link>{' '}
+          or{' '}
+          <Link
+            className="underline font-semibold"
+            href={{ pathname: '/login', query: { callbackUrl: `/events/${event.slug}` } }}
+          >
+            sign in
+          </Link>{' '}
+          to keep it across devices.
         </p>
       )}
     </div>

@@ -19,6 +19,7 @@ export default function RiderSetup() {
 
 function Setup({ token }) {
   const router = useRouter();
+  const onEvent = router.pathname === '/events/[slug]';
   const [view, setView] = useState('loading');
   const [sports, setSports] = useState([]);
   const [goal, setGoal] = useState(null);
@@ -38,7 +39,8 @@ function Setup({ token }) {
           ['completed', 'skipped'].includes(data.onboarding?.status)
         )
           return;
-        const pending = data.onboarding?.status === 'pending';
+        // Let riders finish the save/calendar action they came for before setup.
+        const pending = data.onboarding?.status === 'pending' && !onEvent;
         setView(pending ? 'form' : 'invite');
         trackOnboarding(pending ? 'shown' : 'invited');
       })
@@ -46,7 +48,7 @@ function Setup({ token }) {
         if (!controller.signal.aborted) setView('unavailable');
       });
     return () => controller.abort();
-  }, [token]);
+  }, [token, onEvent]);
 
   async function submit(skipped) {
     if (busy || (!skipped && !sports.length)) return;
@@ -78,7 +80,8 @@ function Setup({ token }) {
       skipped ? 'skipped' : 'saved',
       skipped ? {} : { sport_count: sports.length, goal },
     );
-    if (!skipped && (goal || router.asPath === '/spots')) router.push(destination(sports[0], goal));
+    if (!skipped && !onEvent && (goal || router.asPath === '/spots'))
+      router.push(destination(sports[0], goal));
   }
 
   if (view === 'unavailable')
@@ -101,7 +104,9 @@ function Setup({ token }) {
             trackOnboarding('shown');
           }}
         >
-          Pick your sports for better recommendations
+          {onEvent
+            ? 'Pick your sports for more events like this'
+            : 'Pick your sports for better recommendations'}
         </button>
         <button type="button" disabled={busy} className="min-h-11" onClick={() => submit(true)}>
           Not now
@@ -139,25 +144,27 @@ function Setup({ token }) {
             </button>
           ))}
         </div>
-        <fieldset disabled={busy}>
-          <legend className="font-bold mb-2">
-            What are you here for?{' '}
-            <span className="font-normal text-sm text-muted-foreground">Optional</span>
-          </legend>
-          <div className="grid grid-cols-2 gap-2">
-            {Object.entries(goals).map(([id, label]) => (
-              <button
-                type="button"
-                className={button}
-                key={id}
-                aria-pressed={goal === id}
-                onClick={() => setGoal(goal === id ? null : id)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        {!onEvent && (
+          <fieldset disabled={busy}>
+            <legend className="font-bold mb-2">
+              What are you here for?{' '}
+              <span className="font-normal text-sm text-muted-foreground">Optional</span>
+            </legend>
+            <div className="grid grid-cols-2 gap-2">
+              {Object.entries(goals).map(([id, label]) => (
+                <button
+                  type="button"
+                  className={button}
+                  key={id}
+                  aria-pressed={goal === id}
+                  onClick={() => setGoal(goal === id ? null : id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
         {error && <p role="alert">{error}</p>}
         <div className="flex items-center gap-3">
           <button
@@ -174,7 +181,13 @@ function Setup({ token }) {
             disabled={busy || !sports.length}
             onClick={() => submit(false)}
           >
-            {busy ? 'Saving…' : error ? 'Try again' : goals[goal] || 'Save & continue'}
+            {busy
+              ? 'Saving…'
+              : error
+                ? 'Try again'
+                : onEvent
+                  ? 'Save & back to event'
+                  : goals[goal] || 'Save & continue'}
           </button>
         </div>
       </DialogContent>

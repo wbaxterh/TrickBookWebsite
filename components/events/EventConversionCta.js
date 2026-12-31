@@ -4,6 +4,7 @@ import { useContext } from 'react';
 import { AuthContext } from '../../auth/AuthContext';
 import { trackEventConversion } from '../../lib/analytics';
 import { getPrimarySport, getSportMeta } from '../../lib/eventFormatters';
+import { eventSignupLink } from '../../lib/onboarding';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 
@@ -23,9 +24,7 @@ export default function EventConversionCta({ event }) {
   const { loggedIn } = useContext(AuthContext);
   const sportId = getPrimarySport(event);
   const sport = getSportMeta(sportId);
-  const destination = loggedIn
-    ? '/trickbook'
-    : `/signup?source=event&event=${encodeURIComponent(event.slug)}`;
+  const destination = loggedIn ? '/trickbook' : eventSignupLink(event.slug);
 
   return (
     <Card className="overflow-hidden border-yellow-500/40 bg-gradient-to-br from-yellow-500/15 via-card to-card">
