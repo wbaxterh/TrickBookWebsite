@@ -23,6 +23,7 @@ import FeatureShowcase from '../components/FeatureShowcase';
 import { trackAppStoreClick, trackCtaClick, trackHeroVariant } from '../lib/analytics';
 import { useScrollDepthTracking, useSectionViewTracking } from '../lib/useScrollTracking';
 import nextI18NextConfig from '../next-i18next.config';
+import styles from '../styles/RiderHero.module.css';
 
 const display = localFont({
   src: '../styles/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2',
@@ -38,10 +39,10 @@ const explore = [
   { key: 'scene', href: '/riders', icon: Users },
 ];
 
-function AppStoreBadges({ className = '', location = 'unknown' }) {
+function AppStoreBadges({ location = 'unknown' }) {
   const { t } = useTranslation('home');
   return (
-    <div className={`flex flex-wrap items-center gap-3 ${className}`}>
+    <div className={styles.stores}>
       <a
         href="https://apps.apple.com/us/app/the-trick-book/id6446022788"
         target="_blank"
@@ -68,7 +69,7 @@ function AppStoreBadges({ className = '', location = 'unknown' }) {
           width={168}
           height={50}
           alt={t('badges.googlePlayAlt')}
-          className="h-[50px] w-auto"
+          className="rounded-lg border border-white/60"
         />
       </a>
     </div>
@@ -84,7 +85,7 @@ export default function Home() {
   const companionRef = useSectionViewTracking('kaori_companion');
   const appRef = useSectionViewTracking('app_conversion');
 
-  useEffect(() => trackHeroVariant('boardsports'), []);
+  useEffect(() => trackHeroVariant('boardsports-cutouts'), []);
 
   return (
     <>
@@ -104,38 +105,60 @@ export default function Home() {
       </Head>
 
       <div className="bg-[#080908] text-white">
-        <section
-          ref={heroRef}
-          className="relative isolate flex min-h-[clamp(620px,82svh,940px)] items-end overflow-hidden md:items-center"
-        >
-          <div className="absolute inset-0 -z-20 mx-auto max-w-[1900px]">
+        <section ref={heroRef} className={styles.hero} dir="ltr">
+          <div className={styles.art}>
+            {/* Die-cuts: Ilya Yarmosh (unsplash.com/photos/fQELbkwlyLM),
+                Alessandro Maculotti (unsplash.com/photos/f1U_gskGxxo), TrickBook (hero-ride.jpg). */}
             <Image
-              src="/hero-ride.jpg"
-              alt="Rider boosting a backside 450 over the corrugated gap at the cable park"
-              fill
+              className={styles.skate}
+              alt=""
+              src="/hero-skate.webp"
+              width={723}
+              height={850}
               priority
-              sizes="(min-width: 1900px) 1900px, 100vw"
-              className="object-cover object-[52%_55%] md:object-[50%_39%]"
+              unoptimized
             />
-            <div className="absolute inset-0 hidden bg-gradient-to-l from-[#080908] to-transparent to-20% min-[1901px]:block" />
+            <Image
+              className={styles.snow}
+              alt=""
+              src="/hero-snow.webp"
+              width={760}
+              height={816}
+              priority
+              unoptimized
+            />
+            <Image
+              className={styles.wake}
+              alt=""
+              src="/hero-wake.webp"
+              width={227}
+              height={551}
+              priority
+              unoptimized
+            />
+            <div className={styles.phone}>
+              <Image
+                src="/tricklist-screen.png"
+                width={332}
+                height={720}
+                alt={t('product.tricklistAlt')}
+                priority
+                unoptimized
+              />
+            </div>
           </div>
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,#080908_4%,rgba(8,9,8,.83)_35%,transparent_72%)] md:bg-[linear-gradient(90deg,#080908_0%,rgba(8,9,8,.78)_30%,transparent_66%)]" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/60 via-transparent to-black/30" />
-          <div
-            className="mx-auto w-full max-w-[1440px] px-[6vw] pb-9 pt-64 text-left md:pb-20 md:pt-28 xl:px-20"
-            dir="ltr"
-          >
+          <div className={styles.copy}>
             <h1
-              className={`${display.className} mb-5 text-[min(15vw,92px)] uppercase leading-[0.88] tracking-[-0.025em] md:text-[min(8.8vw,132px)]`}
+              className={`${display.className} mb-4 text-[min(13.5vw,78px)] uppercase leading-[0.88] tracking-[-0.025em] md:text-[min(8.4vw,128px)]`}
             >
               {t('intent.headline.line1')}{' '}
               <span className="block text-yellow-300">{t('intent.headline.line2')}</span>{' '}
               {t('intent.headline.line3')}
             </h1>
-            <p className="mb-6 max-w-[26rem] text-base leading-snug text-gray-100 md:max-w-[42vw] lg:max-w-[26rem] lg:text-lg">
+            <p className="mb-4 max-w-[26rem] text-base leading-snug text-gray-100 md:max-w-[42vw] lg:max-w-[26rem] lg:text-lg">
               {t('intent.subline')}
             </p>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2">
               <Link
                 href={loggedIn ? '/trickbook' : '/signup'}
                 className="inline-flex items-center gap-3 rounded-lg bg-yellow-300 px-5 py-3 font-bold !text-black no-underline transition-colors hover:bg-yellow-200"
@@ -151,6 +174,7 @@ export default function Home() {
                 {t('product.heroCta')}
               </a>
             </div>
+            <AppStoreBadges location="homepage_hero" />
           </div>
         </section>
 
