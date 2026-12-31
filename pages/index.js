@@ -1,5 +1,7 @@
 import {
   ArrowRight,
+  ArrowUpRight,
+  CalendarDays,
   Check,
   Download,
   MapPin,
@@ -9,40 +11,38 @@ import {
   Target,
   Users,
 } from 'lucide-react';
+import localFont from 'next/font/local';
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect } from 'react';
 import { AuthContext } from '../auth/AuthContext';
 import FeatureShowcase from '../components/FeatureShowcase';
 import { trackAppStoreClick, trackCtaClick, trackHeroVariant } from '../lib/analytics';
 import { useScrollDepthTracking, useSectionViewTracking } from '../lib/useScrollTracking';
 import nextI18NextConfig from '../next-i18next.config';
+import styles from '../styles/RiderHero.module.css';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_BASE_URL || '';
+const display = localFont({
+  src: '../styles/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2',
+  weight: '900',
+  style: 'italic',
+  display: 'swap',
+});
 
-function formatNumber(num) {
-  if (num >= 1000) return `${(num / 1000).toFixed(1).replace(/\.0$/, '')}k`;
-  return Number(num || 0).toLocaleString();
-}
+const explore = [
+  { key: 'learn', href: '/trickipedia', icon: Target },
+  { key: 'ride', href: '/spots', icon: MapPin },
+  { key: 'events', href: '/events', icon: CalendarDays },
+  { key: 'scene', href: '/riders', icon: Users },
+];
 
-function useStats() {
-  const [stats, setStats] = useState(null);
-  useEffect(() => {
-    fetch(`${API_BASE}/stats`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Stats unavailable'))))
-      .then(setStats)
-      .catch(() => {});
-  }, []);
-  return stats;
-}
-
-function AppStoreBadges({ className = '', location = 'unknown' }) {
+function AppStoreBadges({ location = 'unknown' }) {
   const { t } = useTranslation('home');
   return (
-    <div className={`flex flex-wrap items-center gap-3 ${className}`}>
+    <div className={styles.stores}>
       <a
         href="https://apps.apple.com/us/app/the-trick-book/id6446022788"
         target="_blank"
@@ -69,7 +69,7 @@ function AppStoreBadges({ className = '', location = 'unknown' }) {
           width={168}
           height={50}
           alt={t('badges.googlePlayAlt')}
-          className="h-[50px] w-auto"
+          className="rounded-lg border border-white/60"
         />
       </a>
     </div>
@@ -79,20 +79,13 @@ function AppStoreBadges({ className = '', location = 'unknown' }) {
 export default function Home() {
   const { t } = useTranslation('home');
   const { loggedIn } = useContext(AuthContext);
-  const stats = useStats();
   useScrollDepthTracking();
 
   const heroRef = useSectionViewTracking('hero_intent');
   const companionRef = useSectionViewTracking('kaori_companion');
   const appRef = useSectionViewTracking('app_conversion');
 
-  useEffect(() => trackHeroVariant('intent-first'), []);
-
-  const statItems = [
-    { value: stats?.tricks || 1889, label: t('stats.tricks'), icon: Target },
-    { value: stats?.spots || 4869, label: t('stats.spots'), icon: MapPin },
-    { value: stats?.users || 354, label: t('stats.riders'), icon: Users },
-  ];
+  useEffect(() => trackHeroVariant('boardsports-five'), []);
 
   return (
     <>
@@ -111,108 +104,115 @@ export default function Home() {
         <meta property="og:url" content="https://thetrickbook.com" />
       </Head>
 
-      <main className="bg-[#080908] text-white">
-        <section
-          ref={heroRef}
-          className="relative isolate flex min-h-[85vh] items-center overflow-hidden border-b border-white/5 pt-24 md:min-h-[92vh] md:pt-28"
-        >
-          {/* Real action photo — full-bleed background */}
-          <Image
-            src="/hero-ride.jpg"
-            alt="Rider boosting a backside 450 over the corrugated gap at the cable park"
-            fill
-            priority
-            sizes="100vw"
-            className="-z-20 object-cover object-[62%_28%]"
-          />
-          {/* Dark brand overlays — hold the near-black feel and keep text legible */}
-          <div className="absolute inset-0 -z-10 bg-[#080908]/55 lg:bg-transparent" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#080908] via-[#080908]/80 to-transparent" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#080908] via-[#080908]/15 to-[#080908]/45" />
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_16%_18%,rgba(250,204,21,0.12),transparent_42%)]" />
-
-          <div className="relative container mx-auto w-full min-w-0 px-4 pb-16 md:pb-24">
-            <div className="grid min-w-0 items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-              <div className="text-center lg:text-left">
-                <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-yellow-300/20 bg-yellow-300/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-yellow-200 backdrop-blur">
-                  <Sparkles className="h-4 w-4" />
-                  {t('intent.eyebrow')}
-                </div>
-                <h1 className="mb-6 text-[clamp(3.2rem,7vw,6.6rem)] font-black leading-[0.88] tracking-[-0.065em] drop-shadow-[0_2px_24px_rgba(0,0,0,0.55)]">
-                  {t('intent.headline.line1')}
-                  <span className="block text-yellow-300">{t('intent.headline.line2')}</span>
-                </h1>
-                <p className="mx-auto mb-8 max-w-xl text-lg leading-relaxed text-gray-200 md:text-xl lg:mx-0">
-                  {t('intent.subline')}
-                </p>
-                <div className="mb-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-2 rounded-xl bg-yellow-300 px-6 py-3.5 font-bold !text-black no-underline transition-transform hover:-translate-y-0.5 hover:!text-black"
-                    onClick={() => {
-                      trackCtaClick('see_features', 'hero');
-                      document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                  >
-                    {t('product.heroCta')} <ArrowRight className="h-4 w-4" />
-                  </button>
-                  <AppStoreBadges
-                    className="justify-center lg:justify-start"
-                    location="homepage_hero"
-                  />
-                </div>
-                <p className="flex items-center justify-center gap-2 text-sm text-gray-300 lg:justify-start">
-                  <Check className="h-4 w-4 text-emerald-400" /> {t('product.heroProof')}
-                </p>
-              </div>
-
-              {/* Phone showing the rider's real trick list */}
-              <div className="relative mx-auto mt-4 w-full max-w-[440px] lg:mt-0">
-                <div className="relative mx-auto w-[58%] max-w-[250px] rotate-[3deg] transition-transform duration-500 hover:rotate-0 lg:ml-auto lg:mr-6">
-                  <div className="overflow-hidden rounded-[2.2rem] border border-white/10 bg-black p-2 shadow-[0_40px_70px_-20px_rgba(0,0,0,0.85)]">
-                    <Image
-                      src="/tricklist-screen.png"
-                      width={332}
-                      height={720}
-                      alt={t('product.dashboardAlt')}
-                      className="h-auto w-full rounded-[1.7rem]"
-                    />
-                  </div>
-                  <div className="absolute -left-8 top-10 rounded-2xl border border-white/10 bg-black/85 p-3 shadow-xl backdrop-blur md:-left-12 md:p-4">
-                    <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-gray-500">
-                      {t('product.floating.justLogged')}
-                    </p>
-                    <p className="mb-0 flex items-center gap-2 text-sm font-bold md:text-base">
-                      <span className="h-2 w-2 rounded-full bg-yellow-300" /> BS 450
-                      <span className="text-yellow-300">· {t('product.floating.landed')}</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
+      <div className="bg-[#080908] text-white">
+        <section ref={heroRef} className={styles.hero} dir="ltr">
+          <div className={styles.art}>
+            <Image
+              className={styles.skate}
+              alt=""
+              src="/hero-skate.webp"
+              width={723}
+              height={850}
+              priority
+              unoptimized
+            />
+            <Image
+              className={styles.snow}
+              alt=""
+              src="/hero-snow.webp"
+              width={760}
+              height={816}
+              priority
+              unoptimized
+            />
+            <Image
+              className={styles.wake}
+              alt=""
+              src="/hero-wake.webp"
+              width={227}
+              height={551}
+              priority
+              unoptimized
+            />
+            <Image
+              className={styles.scooter}
+              alt=""
+              src="/hero-scooter.webp"
+              width={509}
+              height={700}
+              priority
+              unoptimized
+            />
+            <div className={styles.phone}>
+              <Image
+                src="/features/trickipedia.jpg"
+                width={780}
+                height={1688}
+                sizes="(max-width: 767px) 140px, (max-width: 1480px) 17vw, 256px"
+                alt={t('showcase.trickipedia.alt')}
+                priority
+              />
             </div>
+            <Image
+              className={styles.surf}
+              alt=""
+              src="/hero-surf.webp"
+              width={435}
+              height={445}
+              priority
+              unoptimized
+            />
+          </div>
+          <div className={styles.copy}>
+            <h1
+              className={`${display.className} mb-4 text-[min(13.5vw,78px)] uppercase leading-[0.88] tracking-[-0.025em] md:text-[min(8.4vw,128px)]`}
+            >
+              {t('intent.headline.line1')}{' '}
+              <span className="block text-yellow-300">{t('intent.headline.line2')}</span>{' '}
+              {t('intent.headline.line3')}
+            </h1>
+            <p className="mb-4 max-w-[26rem] text-base leading-snug text-gray-100 md:max-w-[42vw] lg:max-w-[26rem] lg:text-lg">
+              {t('intent.subline')}
+            </p>
+            <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Link
+                href={loggedIn ? '/trickbook' : '/signup'}
+                className="inline-flex items-center gap-3 rounded-lg bg-yellow-300 px-5 py-3 font-bold !text-black no-underline transition-colors hover:bg-yellow-200"
+                onClick={() => trackCtaClick(loggedIn ? 'open_trickbook' : 'join_free', 'hero')}
+              >
+                {t(loggedIn ? 'intent.open' : 'intent.join')} <ArrowRight aria-hidden size={20} />
+              </Link>
+              <a
+                href="#features"
+                className="py-3 text-sm font-semibold !text-white underline underline-offset-4 hover:!text-yellow-300"
+                onClick={() => trackCtaClick('see_features', 'hero')}
+              >
+                {t('product.heroCta')}
+              </a>
+            </div>
+            <AppStoreBadges location="homepage_hero" />
           </div>
         </section>
 
-        <section className="border-b border-white/5 bg-[#0d0e0d]">
-          <div className="container mx-auto grid grid-cols-3 divide-x divide-white/10 px-4 py-6">
-            {statItems.map(({ value, label, icon: Icon }) => (
-              <div
-                key={label}
-                className="flex flex-col items-center gap-1 px-2 text-center sm:flex-row sm:justify-center sm:gap-3"
+        <nav aria-label={t('intent.explore')} className="border-y border-white/10 bg-[#101110]">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-2 px-[4vw] md:grid-cols-4 xl:px-12">
+            {explore.map(({ key, href, icon: Icon }) => (
+              <Link
+                key={key}
+                href={href}
+                onClick={() => trackCtaClick(key, 'home_explore')}
+                className="group flex items-center gap-2 px-2 py-5 text-sm font-bold !text-white no-underline hover:!text-yellow-300 lg:gap-4 lg:px-6 lg:py-8 lg:text-lg"
               >
-                <Icon className="h-4 w-4 text-yellow-300 sm:h-5 sm:w-5" />
-                <div className="sm:text-left">
-                  <p className="mb-0 text-xl font-black tabular-nums md:text-2xl">
-                    {formatNumber(value)}+
-                  </p>
-                  <p className="mb-0 text-[10px] uppercase tracking-wider text-gray-500 md:text-xs">
-                    {label}
-                  </p>
-                </div>
-              </div>
+                <Icon aria-hidden className="h-5 w-5 shrink-0 text-yellow-300" />
+                {t(`intent.${key}.title`)}
+                <ArrowUpRight
+                  aria-hidden
+                  className="ml-auto hidden h-4 w-4 text-gray-400 group-hover:text-yellow-300 lg:block"
+                />
+              </Link>
             ))}
           </div>
-        </section>
+        </nav>
 
         <section id="features" className="border-b border-white/5 py-20 md:py-28">
           <div className="container mx-auto px-4">
@@ -293,9 +293,33 @@ export default function Home() {
                 <Download className="h-14 w-14" />
               </div>
             </div>
+            <details className="mx-auto mt-6 max-w-5xl text-sm leading-relaxed text-gray-400">
+              <summary className="cursor-pointer hover:text-white">{t('intent.credits')}</summary>
+              <ul className="mt-3 space-y-1">
+                <li>
+                  <a href="https://www.flickr.com/photos/czar_hey/53461284709/">Scooter Air</a> by
+                  Enoch Leung. Original and mirrored, outlined cutout:{' '}
+                  <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.
+                </li>
+                <li>
+                  <a href="https://commons.wikimedia.org/wiki/File:Surfing_in_a_one-piece_swimsuit_(cropped).jpg">
+                    Surfing in a one-piece swimsuit
+                  </a>{' '}
+                  by Phuket@photographer.net. Cropped and outlined under{' '}
+                  <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+                </li>
+                <li>
+                  Skateboarding by{' '}
+                  <a href="https://unsplash.com/photos/fQELbkwlyLM">Ilya Yarmosh</a> and
+                  snowboarding by{' '}
+                  <a href="https://unsplash.com/photos/f1U_gskGxxo">Alessandro Maculotti</a> on
+                  Unsplash. Wakeboarding by TrickBook.
+                </li>
+              </ul>
+            </details>
           </div>
         </section>
-      </main>
+      </div>
     </>
   );
 }
