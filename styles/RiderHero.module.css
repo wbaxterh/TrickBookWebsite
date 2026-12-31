@@ -36,30 +36,44 @@
 }
 
 .skate {
-  width: 40%;
-  top: 5%;
+  width: 35%;
+  top: 2%;
   left: 0;
   transform: rotate(-9deg);
 }
 
 .snow {
-  width: 39%;
-  right: 2%;
+  width: 36%;
+  right: 0;
   top: 0;
   transform: rotate(9deg);
 }
 
 .wake {
-  width: 21%;
-  bottom: 0;
-  right: 9%;
+  width: 19%;
+  bottom: 5%;
+  right: 6%;
   transform: rotate(16deg);
+}
+
+.scooter {
+  width: 27%;
+  bottom: 7%;
+  left: 1%;
+  transform: scaleX(-1) rotate(-10deg);
+}
+
+.surf {
+  width: 30%;
+  bottom: -2%;
+  left: 38%;
+  transform: rotate(-5deg);
 }
 
 .phone {
   position: absolute;
   width: 35%;
-  top: 13%;
+  top: 3%;
   left: 31%;
   padding: 1%;
   background: #050505;

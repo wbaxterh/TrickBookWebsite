@@ -85,7 +85,7 @@ export default function Home() {
   const companionRef = useSectionViewTracking('kaori_companion');
   const appRef = useSectionViewTracking('app_conversion');
 
-  useEffect(() => trackHeroVariant('boardsports-cutouts'), []);
+  useEffect(() => trackHeroVariant('boardsports-five'), []);
 
   return (
     <>
@@ -107,8 +107,6 @@ export default function Home() {
       <div className="bg-[#080908] text-white">
         <section ref={heroRef} className={styles.hero} dir="ltr">
           <div className={styles.art}>
-            {/* Die-cuts: Ilya Yarmosh (unsplash.com/photos/fQELbkwlyLM),
-                Alessandro Maculotti (unsplash.com/photos/f1U_gskGxxo), TrickBook (hero-ride.jpg). */}
             <Image
               className={styles.skate}
               alt=""
@@ -136,16 +134,34 @@ export default function Home() {
               priority
               unoptimized
             />
+            <Image
+              className={styles.scooter}
+              alt=""
+              src="/hero-scooter.webp"
+              width={509}
+              height={700}
+              priority
+              unoptimized
+            />
             <div className={styles.phone}>
               <Image
-                src="/tricklist-screen.png"
-                width={332}
-                height={720}
-                alt={t('product.tricklistAlt')}
+                src="/features/trickipedia.jpg"
+                width={780}
+                height={1688}
+                sizes="(max-width: 767px) 140px, (max-width: 1480px) 17vw, 256px"
+                alt={t('showcase.trickipedia.alt')}
                 priority
-                unoptimized
               />
             </div>
+            <Image
+              className={styles.surf}
+              alt=""
+              src="/hero-surf.webp"
+              width={435}
+              height={445}
+              priority
+              unoptimized
+            />
           </div>
           <div className={styles.copy}>
             <h1
@@ -277,6 +293,30 @@ export default function Home() {
                 <Download className="h-14 w-14" />
               </div>
             </div>
+            <details className="mx-auto mt-6 max-w-5xl text-sm leading-relaxed text-gray-400">
+              <summary className="cursor-pointer hover:text-white">{t('intent.credits')}</summary>
+              <ul className="mt-3 space-y-1">
+                <li>
+                  <a href="https://www.flickr.com/photos/czar_hey/53461284709/">Scooter Air</a> by
+                  Enoch Leung. Original and mirrored, outlined cutout:{' '}
+                  <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.
+                </li>
+                <li>
+                  <a href="https://commons.wikimedia.org/wiki/File:Surfing_in_a_one-piece_swimsuit_(cropped).jpg">
+                    Surfing in a one-piece swimsuit
+                  </a>{' '}
+                  by Phuket@photographer.net. Cropped and outlined under{' '}
+                  <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+                </li>
+                <li>
+                  Skateboarding by{' '}
+                  <a href="https://unsplash.com/photos/fQELbkwlyLM">Ilya Yarmosh</a> and
+                  snowboarding by{' '}
+                  <a href="https://unsplash.com/photos/f1U_gskGxxo">Alessandro Maculotti</a> on
+                  Unsplash. Wakeboarding by TrickBook.
+                </li>
+              </ul>
+            </details>
           </div>
         </section>
       </div>
