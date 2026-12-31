@@ -1,4 +1,4 @@
-export function sourced(row) {
+function sourced(row) {
   if (!row || typeof row.publisher !== 'string' || !row.publisher.trim()) return false;
   try {
     return new URL(row.sourceUrl).protocol === 'https:';
@@ -21,8 +21,8 @@ export function ResultSource({ result }) {
   );
 }
 
-export function sourcedResults(entries) {
-  return Array.isArray(entries)
+export default function ContestHistory({ entries }) {
+  const rows = Array.isArray(entries)
     ? entries.filter(
         (row) =>
           sourced(row) &&
@@ -30,10 +30,6 @@ export function sourcedResults(entries) {
           (row.placementNumber || row.placementText || (row.medal && row.medal !== 'none')),
       )
     : [];
-}
-
-export default function ContestHistory({ entries }) {
-  const rows = sourcedResults(entries);
   if (!rows.length) return null;
   rows.sort((a, b) => (b.year || 0) - (a.year || 0));
   return (

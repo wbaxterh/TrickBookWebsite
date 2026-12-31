@@ -20,10 +20,6 @@ const SITE_URL = 'https://thetrickbook.com';
 const safeJsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
 export default function CouchVideoPage({ initialVideo }) {
-  return <CouchVideo key={initialVideo._id} initialVideo={initialVideo} />;
-}
-
-function CouchVideo({ initialVideo }) {
   const router = useRouter();
   const { token } = useContext(AuthContext);
   const [video, setVideo] = useState(initialVideo);
@@ -310,38 +306,10 @@ function CouchVideo({ initialVideo }) {
               {video.directors?.length > 0 && (
                 <div>
                   <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                    Directed by
+                    Filmed / Directed by
                   </h2>
                   <p className="mt-2">{video.directors.join(', ')}</p>
                 </div>
-              )}
-              {video.productionCredits?.length > 0 && (
-                <section aria-label="Production credits">
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                    Production credits
-                  </h2>
-                  <ul className="my-3 space-y-3">
-                    {video.productionCredits.map(({ slug, name, role }) => (
-                      <li key={`${slug}:${role}`} className="flex flex-wrap justify-between gap-2">
-                        <Link
-                          href={`/creators/${encodeURIComponent(slug)}`}
-                          className="font-semibold underline underline-offset-4"
-                        >
-                          {name}
-                        </Link>
-                        <span className="text-sm text-muted-foreground">{role}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <a
-                    className="text-sm underline"
-                    href={video.productionCredits[0].sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Source: {video.productionCredits[0].publisher}
-                  </a>
-                </section>
               )}
               {video.riders?.length > 0 && (
                 <div>
@@ -417,12 +385,7 @@ export async function getServerSideProps({ params, res }) {
     if (response.status === 404) return { notFound: true };
     if (!response.ok) throw new Error(`Couch returned ${response.status}`);
     const initialVideo = await response.json();
-    res.setHeader(
-      'Cache-Control',
-      initialVideo.productionCredits?.length
-        ? 'no-store'
-        : 'public, s-maxage=300, stale-while-revalidate=3600',
-    );
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
     return { props: { initialVideo } };
   } catch {
     return { notFound: true };
