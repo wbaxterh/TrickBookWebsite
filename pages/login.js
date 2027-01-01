@@ -11,6 +11,7 @@ import { Card, CardContent } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 import { storeSignupTouchForOAuth } from '../lib/analytics';
 import { getRecoveryMessage } from '../lib/authRecovery';
+import { eventSignupLink } from '../lib/onboarding';
 
 const validate = (values) => {
   const errors = {};
@@ -40,7 +41,7 @@ export default function Login() {
 
   const getCallbackUrl = () => {
     const callbackUrl = router.query.callbackUrl;
-    return typeof callbackUrl === 'string' && callbackUrl.startsWith('/')
+    return typeof callbackUrl === 'string' && /^\/(?![\\/])/.test(callbackUrl)
       ? callbackUrl
       : '/profile';
   };
@@ -309,7 +310,7 @@ export default function Login() {
           <p className="text-center text-sm text-muted-foreground">
             Don't have an account?{' '}
             <Link
-              href="/signup"
+              href={eventSignupLink(getCallbackUrl().match(/^\/events\/([^/]+)$/)?.[1])}
               className="text-yellow-500 hover:text-yellow-400 font-medium transition-colors"
             >
               Sign up

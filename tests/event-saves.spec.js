@@ -87,9 +87,15 @@ for (const viewport of [
       await openDetails(page);
       const detailSave = page.getByRole('button', { name: 'Event saved', exact: true });
       await expect(detailSave).toHaveAttribute('aria-pressed', 'true');
-      await expect(
-        page.getByText('Saved in this browser. Sign in to keep it with your account.'),
-      ).toBeVisible();
+      const prompt = page.getByText(/Saved in this browser/);
+      await expect(prompt.getByRole('link', { name: 'Join TrickBook' })).toHaveAttribute(
+        'href',
+        `/signup?source=event&event=${event.slug}`,
+      );
+      await expect(prompt.getByRole('link', { name: 'sign in' })).toHaveAttribute(
+        'href',
+        `/login?callbackUrl=${encodeURIComponent(`/events/${event.slug}`)}`,
+      );
       await detailSave.click();
       await page.getByRole('link', { name: 'Back to Events', exact: true }).click();
       await expect(cardSave(page)).toHaveAttribute('aria-pressed', 'false');
